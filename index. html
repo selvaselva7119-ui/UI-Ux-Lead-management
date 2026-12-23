@@ -1,0 +1,2400 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadPulse CRM — Lead Management System UI/UX (UX-CRM-002)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              teal: '#00BCD4',
+              tealDark: '#0097A7',
+              tealSoft: '#E0F7FA',
+              purple: '#7C4DFF',
+              purpleDark: '#651FFF',
+              purpleSoft: '#EDE7F6',
+              accent: '#FF6B6B',
+              accentSoft: '#FFEBEE',
+              bg: '#F5FBFC',
+              surface: '#FFFFFF',
+              border: '#DFEEF1',
+              text: '#1A1625',
+              muted: '#5D6675'
+            }
+          },
+          fontFamily: {
+            heading: ['Poppins', 'Inter', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 2px 10px rgba(26, 22, 37, 0.04), 0 1px 3px rgba(0, 188, 212, 0.05)',
+            cardHover: '0 10px 26px rgba(26, 22, 37, 0.08), 0 2px 8px rgba(0, 188, 212, 0.12)',
+            glowTeal: '0 6px 20px rgba(0, 188, 212, 0.28)',
+            glowPurple: '0 6px 20px rgba(124, 77, 255, 0.25)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --primary: #00BCD4;
+      --secondary: #7C4DFF;
+      --accent: #FF6B6B;
+      --bg: #F5FBFC;
+      --text: #1A1625;
+      --border: #DFEEF1;
+    }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Poppins', 'Inter', sans-serif;
+    }
+    .nav-item {
+      transition: all 0.18s ease;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(0,188,212,0.14) 0%, rgba(124,77,255,0.06) 100%);
+      color: #00838F;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 #00BCD4;
+    }
+    .nav-item:not(.active):hover {
+      background: rgba(0, 188, 212, 0.06);
+      color: #1A1625;
+    }
+    .kanban-col {
+      min-height: 460px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .kanban-col.drag-over {
+      background-color: #E0F7FA !important;
+      border-color: #00BCD4 !important;
+    }
+    .lead-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.15s ease;
+      cursor: grab;
+    }
+    .lead-card:active {
+      cursor: grabbing;
+    }
+    .lead-card.dragging {
+      opacity: 0.45;
+      transform: rotate(2deg) scale(0.98);
+    }
+    .lead-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(26, 22, 37, 0.08), 0 2px 8px rgba(0, 188, 212, 0.12);
+    }
+    .view-section {
+      animation: fadeSlide 0.24s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .subtle-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .subtle-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .subtle-scroll::-webkit-scrollbar-thumb {
+      background: #CBDCE0;
+      border-radius: 999px;
+    }
+    .subtle-scroll::-webkit-scrollbar-thumb:hover {
+      background: #00BCD4;
+    }
+    .range-teal {
+      accent-color: #00BCD4;
+    }
+    .toast-enter {
+      animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .badge-hot { background: #FFEBEE; color: #D93838; border: 1px solid #FFCDD2; }
+    .badge-warm { background: #EDE7F6; color: #5E35B1; border: 1px solid #D1C4E9; }
+    .badge-cold { background: #E0F7FA; color: #00838F; border: 1px solid #B2EBF2; }
+    .funnel-step {
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .funnel-step:hover {
+      transform: scale(1.015);
+      filter: brightness(1.03);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-brand-bg text-brand-text">
+
+  <!-- App Shell -->
+  <div class="flex min-h-screen w-full overflow-x-hidden">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-[#1A1625]/40 backdrop-blur-[2px] lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-brand-border bg-white transition-transform duration-200 ease-out -translate-x-full lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between border-b border-brand-border px-5 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-teal to-brand-purple text-white shadow-glowTeal">
+            <i data-lucide="target" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="font-heading text-[16px] font-bold leading-tight text-brand-text">LeadPulse</div>
+            <div class="flex items-center gap-1.5 text-[11px] font-medium text-brand-muted">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-brand-teal"></span>
+              Data Alcott CRM
+            </div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="rounded-lg p-1.5 text-brand-muted hover:bg-brand-bg lg:hidden" aria-label="Close navigation">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- Task Badge -->
+      <div class="px-4 pt-3.5 pb-1">
+        <div class="flex items-center justify-between rounded-xl border border-brand-border bg-brand-bg px-3 py-2">
+          <span class="text-[11px] font-semibold tracking-wide text-brand-muted">TASK ID</span>
+          <span class="rounded-full bg-brand-teal px-2.5 py-0.5 text-[11px] font-bold text-white">UX-CRM-002</span>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="subtle-scroll flex-1 overflow-y-auto px-3 py-3 space-y-1">
+        <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted/80">Core Workspace</div>
+        <button data-view="dashboard" class="nav-item active flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i>
+          <span>Lead Dashboard</span>
+        </button>
+        <button data-view="pipeline" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="kanban" class="h-4 w-4 shrink-0"></i>
+          <span>Pipeline View</span>
+          <span id="navPipelineBadge" class="ml-auto rounded-full bg-brand-tealSoft px-2 py-0.5 text-[11px] font-bold text-brand-tealDark">0</span>
+        </button>
+        <button data-view="leads" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="users" class="h-4 w-4 shrink-0"></i>
+          <span>Lead List</span>
+        </button>
+        <button data-view="profile" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="user-round-check" class="h-4 w-4 shrink-0"></i>
+          <span>Lead Profile</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted/80">Intelligence & Growth</div>
+        <button data-view="scoring" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="gauge" class="h-4 w-4 shrink-0"></i>
+          <span>Lead Scoring</span>
+          <span class="ml-auto rounded-full bg-brand-purpleSoft px-2 py-0.5 text-[10px] font-bold text-brand-purple">LIVE</span>
+        </button>
+        <button data-view="conversion" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="filter" class="h-4 w-4 shrink-0"></i>
+          <span>Conversion Tracking</span>
+        </button>
+        <button data-view="capture" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="file-plus-2" class="h-4 w-4 shrink-0"></i>
+          <span>Lead Capture Form</span>
+        </button>
+        <button data-view="timeline" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="history" class="h-4 w-4 shrink-0"></i>
+          <span>Activity Timeline</span>
+        </button>
+        <button data-view="reports" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="bar-chart-3" class="h-4 w-4 shrink-0"></i>
+          <span>Reports & Analytics</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-brand-muted/80">Design Submission</div>
+        <button data-view="designsystem" class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium text-brand-muted">
+          <i data-lucide="palette" class="h-4 w-4 shrink-0"></i>
+          <span>UX Case Study & Tokens</span>
+        </button>
+      </nav>
+
+      <!-- User Footer -->
+      <div class="border-t border-brand-border p-3">
+        <div class="flex items-center gap-3 rounded-xl bg-brand-bg p-2.5">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-purple font-heading text-xs font-bold text-white">
+            DA
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-[13px] font-semibold text-brand-text">UI/UX Designer</div>
+            <div class="truncate text-[11px] text-brand-muted">Internship Portfolio</div>
+          </div>
+          <span class="h-2 w-2 rounded-full bg-emerald-500" title="Online"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-brand-border bg-white/90 px-4 backdrop-blur-md sm:px-6">
+        <div class="flex min-w-0 items-center gap-3">
+          <button id="openSidebarBtn" class="rounded-lg border border-brand-border p-2 text-brand-text hover:bg-brand-bg lg:hidden" aria-label="Open menu">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="truncate font-heading text-[18px] font-bold leading-tight text-brand-text sm:text-[20px]">Lead Dashboard</h1>
+            <p id="pageSubtitle" class="hidden truncate text-[12px] text-brand-muted sm:block">Overview of lead health, pipeline velocity, and conversion performance</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Global Search -->
+          <div class="relative hidden md:block">
+            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted"></i>
+            <input id="globalSearchInput" type="text" placeholder="Search leads, companies..." class="w-56 rounded-xl border border-brand-border bg-brand-bg py-2 pl-9 pr-3 text-[13px] text-brand-text outline-none transition focus:border-brand-teal focus:bg-white focus:ring-2 focus:ring-brand-teal/20 lg:w-64" />
+          </div>
+
+          <button id="notifBtn" class="relative rounded-xl border border-brand-border bg-white p-2 text-brand-muted transition hover:border-brand-teal hover:text-brand-teal" title="Recent Alerts">
+            <i data-lucide="bell" class="h-4 w-4"></i>
+            <span id="notifDot" class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand-accent"></span>
+          </button>
+
+          <button id="quickCaptureHeaderBtn" class="inline-flex items-center gap-2 rounded-xl bg-brand-teal px-3.5 py-2 text-[13px] font-semibold text-white shadow-glowTeal transition hover:bg-brand-tealDark active:scale-[0.98]">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Capture Lead</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6">
+        <!-- Rendered dynamically by JS for each screen -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Email / Action Modal -->
+  <div id="actionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1625]/45 p-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-lg rounded-2xl border border-brand-border bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="modalIconWrap" class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-tealSoft text-brand-tealDark">
+            <i data-lucide="mail" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <h3 id="modalTitle" class="font-heading text-[16px] font-bold text-brand-text">Send Email</h3>
+            <p id="modalSubtitle" class="text-[12px] text-brand-muted">Direct CRM integration</p>
+          </div>
+        </div>
+        <button id="closeModalBtn" class="rounded-lg p-1.5 text-brand-muted hover:bg-brand-bg">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="pointer-events-none fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & REALISTIC SEED DATA (UX-CRM-002 Lead Management System)
+    // =========================================================================
+    const STAGES = [
+      { id: 'New', label: 'New Lead', color: '#00BCD4', bg: '#E0F7FA', text: '#00838F' },
+      { id: 'Contacted', label: 'Contacted', color: '#7C4DFF', bg: '#EDE7F6', text: '#5E35B1' },
+      { id: 'Qualified', label: 'Qualified', color: '#00ACC1', bg: '#E0F2F1', text: '#00695C' },
+      { id: 'Proposal', label: 'Proposal', color: '#F59E0B', bg: '#FEF3C7', text: '#B45309' },
+      { id: 'Won', label: 'Closed Won', color: '#10B981', bg: '#D1FAE5', text: '#047857' }
+    ];
+
+    const OWNERS = [
+      { name: 'Priya Nair', initials: 'PN', color: '#00BCD4', quota: 240000 },
+      { name: 'Arjun Menon', initials: 'AM', color: '#7C4DFF', quota: 220000 },
+      { name: 'Maya Lin', initials: 'ML', color: '#FF6B6B', quota: 200000 },
+      { name: 'Rohan Das', initials: 'RD', color: '#00ACC1', quota: 190000 }
+    ];
+
+    const SOURCES = ['Website', 'LinkedIn', 'Referral', 'Paid Ads', 'Webinar', 'Cold Email'];
+
+    let scoringRules = [
+      { id: 'r_corp_email', label: 'Business / Corporate Email', category: 'Profile', condition: 'email_corporate', points: 15, active: true, desc: 'Uses a verified company domain instead of free webmail' },
+      { id: 'r_enterprise', label: 'Enterprise Company Size (500+)', category: 'Firmographic', condition: 'size_enterprise', points: 25, active: true, desc: 'High-value organization with 500+ employees' },
+      { id: 'r_midmarket', label: 'Mid-Market Size (50–499)', category: 'Firmographic', condition: 'size_mid', points: 15, active: true, desc: 'Growing team suitable for multi-seat CRM plans' },
+      { id: 'r_high_value', label: 'Estimated Deal ≥ $25,000', category: 'Intent', condition: 'value_high', points: 20, active: true, desc: 'Budget fits priority executive sales track' },
+      { id: 'r_referral', label: 'Referral / Webinar Source', category: 'Engagement', condition: 'source_high', points: 20, active: true, desc: 'Warm inbound trust signal with higher win rate' },
+      { id: 'r_demo_req', label: 'Pricing / Demo Page Visited', category: 'Behavioral', condition: 'demo_visited', points: 20, active: true, desc: 'Strong buying intent on high-conversion pages' },
+      { id: 'r_exec_title', label: 'Decision-Maker Role (VP / C-Level / Dir)', category: 'Profile', condition: 'role_exec', points: 15, active: true, desc: 'Direct budget approval authority' },
+      { id: 'r_inactive', label: 'No Activity > 14 Days', category: 'Decay', condition: 'stale_lead', points: -15, active: true, desc: 'Score decay penalty for unengaged leads' }
+    ];
+
+    let leads = [
+      {
+        id: 'LD-1001', name: 'Ananya Sharma', role: 'VP of Revenue Ops', company: 'FinNova Solutions',
+        email: 'ananya.sharma@finnova.io', phone: '+91 98401 22410', location: 'Bengaluru, IN',
+        size: 'Enterprise (500+)', source: 'Referral', stage: 'Proposal', value: 48500,
+        owner: 'Priya Nair', createdDaysAgo: 18, lastActiveDaysAgo: 1, demoVisited: true,
+        notes: 'Evaluating 120-seat rollout across APAC sales team. Legal review expected Friday.'
+      },
+      {
+        id: 'LD-1002', name: 'Daniel Brooks', role: 'Head of Sales', company: 'CloudMesh Systems',
+        email: 'dbrooks@cloudmesh.com', phone: '+1 (415) 890-4421', location: 'San Francisco, US',
+        size: 'Mid-Market (50–499)', source: 'Website', stage: 'Qualified', value: 32000,
+        owner: 'Arjun Menon', createdDaysAgo: 12, lastActiveDaysAgo: 2, demoVisited: true,
+        notes: 'Loved the Kanban drag-and-drop workflow during live demo. Needs SSO details.'
+      },
+      {
+        id: 'LD-1003', name: 'Kavya Krishnan', role: 'Director of Growth', company: 'ZestCart Retail',
+        email: 'kavya@zestcart.in', phone: '+91 99620 55109', location: 'Chennai, IN',
+        size: 'Enterprise (500+)', source: 'Webinar', stage: 'Won', value: 62000,
+        owner: 'Priya Nair', createdDaysAgo: 34, lastActiveDaysAgo: 3, demoVisited: true,
+        notes: 'Signed annual enterprise agreement. Onboarding kickoff scheduled next Monday.'
+      },
+      {
+        id: 'LD-1004', name: 'Marcus Chen', role: 'Operations Manager', company: 'BrightPath Logistics',
+        email: 'm.chen@brightpath.co', phone: '+65 6789 2314', location: 'Singapore, SG',
+        size: 'Mid-Market (50–499)', source: 'LinkedIn', stage: 'Contacted', value: 18500,
+        owner: 'Maya Lin', createdDaysAgo: 9, lastActiveDaysAgo: 4, demoVisited: false,
+        notes: 'Responded to LinkedIn InMail. Asked for pricing comparison vs legacy CRM.'
+      },
+      {
+        id: 'LD-1005', name: 'Sofia Alvarez', role: 'Chief Commercial Officer', company: 'Helios HealthTech',
+        email: 'sofia@helioshealth.org', phone: '+44 20 7946 0198', location: 'London, UK',
+        size: 'Enterprise (500+)', source: 'Referral', stage: 'Qualified', value: 54000,
+        owner: 'Rohan Das', createdDaysAgo: 15, lastActiveDaysAgo: 1, demoVisited: true,
+        notes: 'Executive sponsor aligned. Requested custom security questionnaire response.'
+      },
+      {
+        id: 'LD-1006', name: 'Vikram Reddy', role: 'Marketing Lead', company: 'PixelCraft Studio',
+        email: 'vikram.reddy@gmail.com', phone: '+91 90031 88421', location: 'Hyderabad, IN',
+        size: 'SMB (1–49)', source: 'Paid Ads', stage: 'New', value: 7200,
+        owner: 'Maya Lin', createdDaysAgo: 2, lastActiveDaysAgo: 2, demoVisited: false,
+        notes: 'Downloaded lead scoring checklist from Instagram ad campaign.'
+      },
+      {
+        id: 'LD-1007', name: 'Elena Petrova', role: 'VP Sales Enablement', company: 'NordicGrid AI',
+        email: 'elena@nordicgrid.ai', phone: '+46 8 501 224 10', location: 'Stockholm, SE',
+        size: 'Mid-Market (50–499)', source: 'Webinar', stage: 'Proposal', value: 41000,
+        owner: 'Arjun Menon', createdDaysAgo: 21, lastActiveDaysAgo: 0, demoVisited: true,
+        notes: 'Proposal deck delivered with ROI model. Follow-up call booked tomorrow.'
+      },
+      {
+        id: 'LD-1008', name: 'Karthik Raj', role: 'Founder & CEO', company: 'TrichyTech Labs',
+        email: 'karthik@trichytech.in', phone: '+91 94431 76210', location: 'Tiruchirappalli, IN',
+        size: 'Mid-Market (50–499)', source: 'Website', stage: 'New', value: 26000,
+        owner: 'Priya Nair', createdDaysAgo: 3, lastActiveDaysAgo: 0, demoVisited: true,
+        notes: 'Submitted contact form asking for automated lead routing & conversion dashboard.'
+      },
+      {
+        id: 'LD-1009', name: 'James O’Connor', role: 'Sales Associate', company: 'MetroPrint Co',
+        email: 'joconnor@yahoo.com', phone: '+1 (312) 442-9012', location: 'Chicago, US',
+        size: 'SMB (1–49)', source: 'Cold Email', stage: 'Contacted', value: 5800,
+        owner: 'Rohan Das', createdDaysAgo: 24, lastActiveDaysAgo: 18, demoVisited: false,
+        notes: 'No reply after two follow-up touches. Consider nurture sequence.'
+      },
+      {
+        id: 'LD-1010', name: 'Neha Kulkarni', role: 'Head of Partnerships', company: 'EduSpark Global',
+        email: 'neha.k@eduspark.edu', phone: '+91 98204 11349', location: 'Mumbai, IN',
+        size: 'Enterprise (500+)', source: 'LinkedIn', stage: 'Won', value: 39000,
+        owner: 'Arjun Menon', createdDaysAgo: 42, lastActiveDaysAgo: 5, demoVisited: true,
+        notes: 'Deal closed in 37 days. Expanded scope to include analytics add-on.'
+      },
+      {
+        id: 'LD-1011', name: 'Lucas Weber', role: 'IT Procurement Lead', company: 'AutoPulse GmbH',
+        email: 'l.weber@autopulse.de', phone: '+49 89 4120 987', location: 'Munich, DE',
+        size: 'Enterprise (500+)', source: 'Paid Ads', stage: 'New', value: 44000,
+        owner: 'Rohan Das', createdDaysAgo: 4, lastActiveDaysAgo: 1, demoVisited: false,
+        notes: 'Evaluating CRM migration for 80 regional sales managers.'
+      },
+      {
+        id: 'LD-1012', name: 'Meera Iyer', role: 'Sales Manager', company: 'Verve BioLabs',
+        email: 'meera@vervebio.com', phone: '+91 97890 33112', location: 'Coimbatore, IN',
+        size: 'Mid-Market (50–499)', source: 'Referral', stage: 'Contacted', value: 29500,
+        owner: 'Maya Lin', createdDaysAgo: 7, lastActiveDaysAgo: 2, demoVisited: true,
+        notes: 'Discovery call completed. Interested in lead scoring rules customization.'
+      }
+    ];
+
+    let activities = [
+      { id: 'ACT-1', leadId: 'LD-1007', type: 'email', title: 'Proposal deck sent', detail: 'Shared annual pricing & ROI breakdown with Elena Petrova.', actor: 'Arjun Menon', time: '18 mins ago' },
+      { id: 'ACT-2', leadId: 'LD-1001', type: 'call', title: 'Executive alignment call', detail: 'Discussed SSO security terms and Q1 onboarding schedule (24 min).', actor: 'Priya Nair', time: '2 hours ago' },
+      { id: 'ACT-3', leadId: 'LD-1008', type: 'form', title: 'New lead captured', detail: 'Website demo request submitted from Tiruchirappalli.', actor: 'System', time: '4 hours ago' },
+      { id: 'ACT-4', leadId: 'LD-1005', type: 'meeting', title: 'Security & compliance demo', detail: 'Walked through role-based permissions with Helios HealthTech IT.', actor: 'Rohan Das', time: 'Yesterday, 4:30 PM' },
+      { id: 'ACT-5', leadId: 'LD-1003', type: 'stage', title: 'Stage moved to Closed Won', detail: 'Contract executed for $62,000 ARR. Celebrated with team!', actor: 'Priya Nair', time: '2 days ago' },
+      { id: 'ACT-6', leadId: 'LD-1002', type: 'note', title: 'Technical requirement logged', detail: 'Needs Slack alert trigger when score crosses 80+.', actor: 'Arjun Menon', time: '2 days ago' },
+      { id: 'ACT-7', leadId: 'LD-1012', type: 'call', title: 'Discovery call completed', detail: 'Confirmed 35 active sales reps and Excel import needs.', actor: 'Maya Lin', time: '3 days ago' },
+      { id: 'ACT-8', leadId: 'LD-1010', type: 'stage', title: 'Stage moved to Closed Won', detail: 'EduSpark Global finalized 1-year growth plan ($39,000).', actor: 'Arjun Menon', time: '5 days ago' }
+    ];
+
+    // App UI State
+    let currentView = 'dashboard';
+    let selectedLeadId = 'LD-1001';
+    let globalQuery = '';
+    let listFilters = { stage: 'All', source: 'All', tier: 'All', sort: 'score_desc' };
+    let selectedLeadIds = new Set();
+    let timelineFilter = 'all';
+    let reportRange = '30d';
+    let activeCharts = [];
+    let draggedLeadId = null;
+
+    // Load saved state safely if available
+    try {
+      const saved = localStorage.getItem('leadpulse_ux_crm_002_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.leads) && parsed.leads.length) leads = parsed.leads;
+        if (Array.isArray(parsed.activities) && parsed.activities.length) activities = parsed.activities;
+        if (Array.isArray(parsed.scoringRules) && parsed.scoringRules.length) scoringRules = parsed.scoringRules;
+      }
+    } catch (e) { /* Ignore storage restrictions */ }
+
+    function persistState() {
+      try {
+        localStorage.setItem('leadpulse_ux_crm_002_v1', JSON.stringify({ leads, activities, scoringRules }));
+      } catch (e) { /* Ignore storage restrictions */ }
+    }
+
+    // =========================================================================
+    // SCORING ENGINE & HELPERS
+    // =========================================================================
+    function evaluateLeadRule(lead, rule) {
+      const email = (lead.email || '').toLowerCase();
+      const role = (lead.role || '').toLowerCase();
+      switch (rule.condition) {
+        case 'email_corporate':
+          return email.includes('@') && !/(gmail|yahoo|hotmail|outlook)\.com$/.test(email);
+        case 'size_enterprise':
+          return lead.size.startsWith('Enterprise');
+        case 'size_mid':
+          return lead.size.startsWith('Mid-Market');
+        case 'value_high':
+          return Number(lead.value) >= 25000;
+        case 'source_high':
+          return ['Referral', 'Webinar'].includes(lead.source);
+        case 'demo_visited':
+          return Boolean(lead.demoVisited);
+        case 'role_exec':
+          return /(vp|chief|director|head|founder|ceo|coo|cfo|cco)/.test(role);
+        case 'stale_lead':
+          return Number(lead.lastActiveDaysAgo) > 14;
+        default:
+          return false;
+      }
+    }
+
+    function computeLeadScore(lead) {
+      let score = 15; // base profile score
+      const matched = [];
+      scoringRules.forEach(rule => {
+        if (!rule.active) return;
+        if (evaluateLeadRule(lead, rule)) {
+          score += Number(rule.points);
+          matched.push(rule);
+        }
+      });
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      const tier = score >= 75 ? 'Hot' : score >= 45 ? 'Warm' : 'Cold';
+      return { score, tier, matched };
+    }
+
+    function getEnrichedLeads() {
+      return leads.map(l => ({ ...l, ...computeLeadScore(l) }));
+    }
+
+    function getFilteredGlobalLeads() {
+      const all = getEnrichedLeads();
+      if (!globalQuery.trim()) return all;
+      const q = globalQuery.toLowerCase();
+      return all.filter(l =>
+        l.name.toLowerCase().includes(q) ||
+        l.company.toLowerCase().includes(q) ||
+        l.email.toLowerCase().includes(q) ||
+        l.source.toLowerCase().includes(q) ||
+        l.stage.toLowerCase().includes(q)
+      );
+    }
+
+    function formatCurrency(val) {
+      return '$' + Number(val || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    }
+
+    function getStageMeta(stageId) {
+      return STAGES.find(s => s.id === stageId) || STAGES[0];
+    }
+
+    function getOwnerMeta(ownerName) {
+      return OWNERS.find(o => o.name === ownerName) || OWNERS[0];
+    }
+
+    function getInitials(name) {
+      return (name || 'LD').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function scoreBadgeHtml(score, tier) {
+      const cls = tier === 'Hot' ? 'badge-hot' : tier === 'Warm' ? 'badge-warm' : 'badge-cold';
+      const icon = tier === 'Hot' ? 'flame' : tier === 'Warm' ? 'zap' : 'snowflake';
+      return `<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${cls}">
+        <i data-lucide="${icon}" class="h-3 w-3"></i>${score} · ${tier}
+      </span>`;
+    }
+
+    function stagePillHtml(stageId) {
+      const s = getStageMeta(stageId);
+      return `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="background:${s.bg};color:${s.text}">
+        <span class="h-1.5 w-1.5 rounded-full" style="background:${s.color}"></span>${escapeHtml(s.label)}
+      </span>`;
+    }
+
+    function destroyCharts() {
+      activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+      activeCharts = [];
+    }
+
+    function showToast(message, type = 'teal') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        teal: 'bg-[#1A1625] text-white border-brand-teal',
+        purple: 'bg-[#1A1625] text-white border-brand-purple',
+        accent: 'bg-[#1A1625] text-white border-brand-accent',
+        success: 'bg-[#047857] text-white border-emerald-400'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 rounded-xl border-l-4 px-4 py-3 text-[13px] font-medium shadow-xl ${colors[type] || colors.teal}`;
+      el.innerHTML = `<i data-lucide="check-circle-2" class="h-4 w-4 shrink-0 text-brand-teal"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function logActivity(leadId, type, title, detail, actor = 'UI/UX Designer') {
+      activities.unshift({
+        id: 'ACT-' + Date.now(),
+        leadId,
+        type,
+        title,
+        detail,
+        actor,
+        time: 'Just now'
+      });
+      const target = leads.find(l => l.id === leadId);
+      if (target) target.lastActiveDaysAgo = 0;
+      persistState();
+    }
+
+    function moveLeadStage(leadId, newStage) {
+      const lead = leads.find(l => l.id === leadId);
+      if (!lead || lead.stage === newStage) return;
+      const oldStage = lead.stage;
+      lead.stage = newStage;
+      logActivity(leadId, 'stage', `Stage moved to ${getStageMeta(newStage).label}`, `${lead.name} (${lead.company}) moved from ${oldStage} to ${newStage}.`);
+      persistState();
+      showToast(`${lead.name} moved to ${getStageMeta(newStage).label}`, newStage === 'Won' ? 'success' : 'teal');
+      renderCurrentView();
+    }
+
+    function copyTextSafe(text, label = 'Copied to clipboard') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label, 'teal')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function copyEmbedSnippet() {
+      const code = '<' + 'script src="https://leadpulse.app/capture.js" data-form="UX-CRM-002"><' + '/script>';
+      copyTextSafe(code, 'Embed code copied!');
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label, 'teal'); } catch (e) {}
+      ta.remove();
+    }
+
+    function exportLeadsCSV(subset) {
+      const rows = subset.map(l => [
+        l.id, l.name, l.role, l.company, l.email, l.phone, l.location,
+        l.size, l.source, l.stage, l.value, l.score, l.tier, l.owner
+      ]);
+      const header = ['ID', 'Name', 'Role', 'Company', 'Email', 'Phone', 'Location', 'Size', 'Source', 'Stage', 'Deal Value', 'Score', 'Tier', 'Owner'];
+      const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LeadPulse_CRM_Export_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${subset.length} leads to CSV`, 'success');
+    }
+
+    // =========================================================================
+    // VIEW METADATA & ROUTING
+    // =========================================================================
+    const VIEW_META = {
+      dashboard: { title: 'Lead Dashboard', subtitle: 'Overview of lead health, pipeline velocity, and conversion performance' },
+      pipeline: { title: 'Pipeline View', subtitle: 'Interactive Kanban board — drag and drop leads across stages' },
+      leads: { title: 'Lead List', subtitle: 'Search, filter, sort, and execute bulk actions across all leads' },
+      profile: { title: 'Lead Profile', subtitle: 'Detailed contact intelligence, score breakdown, and activity history' },
+      scoring: { title: 'Lead Scoring', subtitle: 'Customize scoring rules and watch lead rankings recalculate live' },
+      conversion: { title: 'Conversion Tracking', subtitle: 'End-to-end funnel drop-off, source attribution, and conversion speed' },
+      capture: { title: 'Lead Capture Form', subtitle: 'High-converting inbound form with real-time predictive lead scoring' },
+      timeline: { title: 'Activity Timeline', subtitle: 'Chronological stream of calls, emails, meetings, and stage changes' },
+      reports: { title: 'Reports & Analytics', subtitle: 'Executive revenue attribution, target pacing, and rep leaderboard' },
+      designsystem: { title: 'UX Case Study & Design System', subtitle: 'Data Alcott Systems UX-CRM-002 guidelines, tokens, and 5-step process' }
+    };
+
+    function switchView(viewId, leadId = null) {
+      if (leadId) selectedLeadId = leadId;
+      currentView = viewId;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+      const meta = VIEW_META[viewId] || VIEW_META.dashboard;
+      document.getElementById('pageTitle').textContent = meta.title;
+      document.getElementById('pageSubtitle').textContent = meta.subtitle;
+      closeMobileSidebar();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLeadProfile(leadId) {
+      switchView('profile', leadId);
+    }
+
+    function renderCurrentView() {
+      destroyCharts();
+      document.getElementById('navPipelineBadge').textContent = leads.length;
+      const main = document.getElementById('mainContent');
+      const views = {
+        dashboard: renderDashboard,
+        pipeline: renderPipeline,
+        leads: renderLeadList,
+        profile: renderLeadProfile,
+        scoring: renderLeadScoring,
+        conversion: renderConversion,
+        capture: renderCaptureForm,
+        timeline: renderTimeline,
+        reports: renderReports,
+        designsystem: renderDesignSystem
+      };
+      (views[currentView] || renderDashboard)(main);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 1. LEAD DASHBOARD
+    // =========================================================================
+    function renderDashboard(container) {
+      const data = getFilteredGlobalLeads();
+      const total = data.length;
+      const won = data.filter(l => l.stage === 'Won');
+      const qualified = data.filter(l => ['Qualified', 'Proposal', 'Won'].includes(l.stage));
+      const hotCount = data.filter(l => l.tier === 'Hot').length;
+      const pipelineVal = data.filter(l => l.stage !== 'Won').reduce((s, l) => s + Number(l.value), 0);
+      const wonVal = won.reduce((s, l) => s + Number(l.value), 0);
+      const convRate = total ? ((won.length / total) * 100).toFixed(1) : '0.0';
+      const avgScore = total ? Math.round(data.reduce((s, l) => s + l.score, 0) / total) : 0;
+
+      const recent = [...data].sort((a, b) => a.createdDaysAgo - b.createdDaysAgo).slice(0, 6);
+
+      container.innerHTML = `
+        <div class="view-section space-y-5">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card transition hover:shadow-cardHover">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[12px] font-semibold uppercase tracking-wide text-brand-muted">Total Active Leads</p>
+                  <div class="mt-1.5 font-heading text-[28px] font-bold leading-none text-brand-text">${total}</div>
+                </div>
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-tealSoft text-brand-tealDark">
+                  <i data-lucide="users" class="h-5 w-5"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center justify-between text-[12px]">
+                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                  <i data-lucide="trending-up" class="h-3 w-3"></i>+14.2%
+                </span>
+                <span class="text-brand-muted">${hotCount} Hot · Avg score ${avgScore}</span>
+              </div>
+              <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-brand-bg">
+                <div class="h-full rounded-full bg-brand-teal" style="width:${Math.min(100, avgScore)}%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card transition hover:shadow-cardHover">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[12px] font-semibold uppercase tracking-wide text-brand-muted">Open Pipeline Value</p>
+                  <div class="mt-1.5 font-heading text-[28px] font-bold leading-none text-brand-text">${formatCurrency(pipelineVal)}</div>
+                </div>
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-purpleSoft text-brand-purple">
+                  <i data-lucide="briefcase" class="h-5 w-5"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center justify-between text-[12px]">
+                <span class="inline-flex items-center gap-1 rounded-full bg-brand-purpleSoft px-2 py-0.5 font-semibold text-brand-purple">
+                  <i data-lucide="sparkles" class="h-3 w-3"></i>${qualified.length} Qualified+
+                </span>
+                <span class="text-brand-muted">Closed: ${formatCurrency(wonVal)}</span>
+              </div>
+              <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-brand-bg">
+                <div class="h-full rounded-full bg-brand-purple" style="width:74%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card transition hover:shadow-cardHover">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[12px] font-semibold uppercase tracking-wide text-brand-muted">Conversion Rate</p>
+                  <div class="mt-1.5 font-heading text-[28px] font-bold leading-none text-brand-text">${convRate}%</div>
+                </div>
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <i data-lucide="target" class="h-5 w-5"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center justify-between text-[12px]">
+                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                  <i data-lucide="arrow-up-right" class="h-3 w-3"></i>${won.length} Won Deals
+                </span>
+                <span class="text-brand-muted">Goal: 20.0%</span>
+              </div>
+              <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-brand-bg">
+                <div class="h-full rounded-full bg-emerald-500" style="width:${Math.min(100, (parseFloat(convRate) / 20) * 100)}%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card transition hover:shadow-cardHover">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-[12px] font-semibold uppercase tracking-wide text-brand-muted">Hot Priority Leads</p>
+                  <div class="mt-1.5 font-heading text-[28px] font-bold leading-none text-brand-text">${hotCount}</div>
+                </div>
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-accentSoft text-brand-accent">
+                  <i data-lucide="flame" class="h-5 w-5"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center justify-between text-[12px]">
+                <span class="inline-flex items-center gap-1 rounded-full bg-brand-accentSoft px-2 py-0.5 font-semibold text-[#D93838]">
+                  Score ≥ 75
+                </span>
+                <span class="text-brand-muted">Avg reply: 2.4h</span>
+              </div>
+              <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-brand-bg">
+                <div class="h-full rounded-full bg-brand-accent" style="width:${total ? (hotCount / total) * 100 : 0}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card lg:col-span-2">
+              <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-heading text-[16px] font-bold text-brand-text">Pipeline Overview by Stage</h2>
+                  <p class="text-[12px] text-brand-muted">Lead volume and deal value across funnel stages</p>
+                </div>
+                <button onclick="switchView('pipeline')" class="inline-flex items-center gap-1.5 rounded-lg border border-brand-border bg-brand-bg px-3 py-1.5 text-[12px] font-semibold text-brand-tealDark transition hover:border-brand-teal hover:bg-brand-tealSoft">
+                  Open Kanban <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+              <div class="relative h-64">
+                <canvas id="dashPipelineChart"></canvas>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+              <div class="mb-4">
+                <h2 class="font-heading text-[16px] font-bold text-brand-text">Leads by Source</h2>
+                <p class="text-[12px] text-brand-muted">Inbound vs outbound acquisition mix</p>
+              </div>
+              <div class="relative h-64">
+                <canvas id="dashSourceChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Recent Leads + Activity Pulse -->
+          <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card xl:col-span-2">
+              <div class="mb-4 flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-heading text-[16px] font-bold text-brand-text">Recent Leads</h2>
+                  <p class="text-[12px] text-brand-muted">Newest opportunities ranked by recency</p>
+                </div>
+                <button onclick="switchView('leads')" class="text-[12px] font-semibold text-brand-tealDark hover:underline">View all leads</button>
+              </div>
+              <div class="subtle-scroll overflow-x-auto">
+                <table class="w-full min-w-[580px] text-left">
+                  <thead>
+                    <tr class="border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-muted">
+                      <th class="pb-3">Lead</th>
+                      <th class="pb-3">Stage</th>
+                      <th class="pb-3">Score</th>
+                      <th class="pb-3">Source</th>
+                      <th class="pb-3 text-right">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-brand-border/60">
+                    ${recent.map(l => `
+                      <tr class="group cursor-pointer transition hover:bg-brand-bg/70" onclick="openLeadProfile('${l.id}')">
+                        <td class="py-3 pr-3">
+                          <div class="flex items-center gap-3">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-tealSoft font-heading text-xs font-bold text-brand-tealDark">
+                              ${getInitials(l.name)}
+                            </div>
+                            <div class="min-w-0">
+                              <div class="truncate font-semibold text-brand-text group-hover:text-brand-tealDark">${escapeHtml(l.name)}</div>
+                              <div class="truncate text-[12px] text-brand-muted">${escapeHtml(l.company)}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3 pr-3">${stagePillHtml(l.stage)}</td>
+                        <td class="py-3 pr-3">${scoreBadgeHtml(l.score, l.tier)}</td>
+                        <td class="py-3 pr-3 text-[12.5px] text-brand-muted">${escapeHtml(l.source)}</td>
+                        <td class="py-3 text-right font-semibold text-brand-text">${formatCurrency(l.value)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+              <div class="mb-4 flex items-center justify-between">
+                <div>
+                  <h2 class="font-heading text-[16px] font-bold text-brand-text">Live Activity Pulse</h2>
+                  <p class="text-[12px] text-brand-muted">Latest team touchpoints</p>
+                </div>
+                <button onclick="switchView('timeline')" class="text-[12px] font-semibold text-brand-purple hover:underline">Timeline</button>
+              </div>
+              <div class="space-y-3.5">
+                ${activities.slice(0, 5).map(a => {
+                  const iconMap = { email: 'mail', call: 'phone', meeting: 'calendar', stage: 'git-branch', note: 'file-text', form: 'file-plus-2' };
+                  const colorMap = {
+                    email: 'bg-brand-tealSoft text-brand-tealDark',
+                    call: 'bg-brand-purpleSoft text-brand-purple',
+                    meeting: 'bg-amber-50 text-amber-600',
+                    stage: 'bg-emerald-50 text-emerald-600',
+                    note: 'bg-slate-100 text-slate-600',
+                    form: 'bg-brand-accentSoft text-brand-accent'
+                  };
+                  return `
+                    <div class="flex items-start gap-3">
+                      <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${colorMap[a.type] || colorMap.note}">
+                        <i data-lucide="${iconMap[a.type] || 'activity'}" class="h-4 w-4"></i>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="truncate text-[13px] font-semibold text-brand-text">${escapeHtml(a.title)}</span>
+                          <span class="shrink-0 text-[11px] text-brand-muted">${escapeHtml(a.time)}</span>
+                        </div>
+                        <p class="mt-0.5 line-clamp-2 text-[12px] text-brand-muted">${escapeHtml(a.detail)}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Chart: Pipeline Stage Overview
+      const stageCounts = STAGES.map(s => data.filter(l => l.stage === s.id).length);
+      const stageValues = STAGES.map(s => data.filter(l => l.stage === s.id).reduce((sum, l) => sum + Number(l.value), 0) / 1000);
+      const pCtx = document.getElementById('dashPipelineChart');
+      if (pCtx) {
+        activeCharts.push(new Chart(pCtx, {
+          type: 'bar',
+          data: {
+            labels: STAGES.map(s => s.label),
+            datasets: [
+              {
+                label: 'Deal Value ($k)',
+                data: stageValues,
+                backgroundColor: STAGES.map(s => s.color),
+                borderRadius: 8,
+                maxBarThickness: 44
+              },
+              {
+                label: 'Lead Count',
+                data: stageCounts,
+                type: 'line',
+                yAxisID: 'y1',
+                borderColor: '#1A1625',
+                backgroundColor: '#1A1625',
+                tension: 0.35,
+                pointRadius: 4,
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#EAF3F5' }, ticks: { callback: v => '$' + v + 'k', font: { size: 11 } } },
+              y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { stepSize: 1, font: { size: 11 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+            }
+          }
+        }));
+      }
+
+      // Chart: Lead Sources Doughnut
+      const srcCounts = SOURCES.map(src => data.filter(l => l.source === src).length);
+      const sCtx = document.getElementById('dashSourceChart');
+      if (sCtx) {
+        activeCharts.push(new Chart(sCtx, {
+          type: 'doughnut',
+          data: {
+            labels: SOURCES,
+            datasets: [{
+              data: srcCounts,
+              backgroundColor: ['#00BCD4', '#7C4DFF', '#10B981', '#FF6B6B', '#F59E0B', '#64748B'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 12, font: { size: 11 } } }
+            }
+          }
+        }));
+      }
+    }
+
+    // =========================================================================
+    // 2. PIPELINE VIEW (DRAG-AND-DROP KANBAN)
+    // =========================================================================
+    function renderPipeline(container) {
+      const data = getFilteredGlobalLeads();
+      const totalVal = data.reduce((s, l) => s + Number(l.value), 0);
+
+      container.innerHTML = `
+        <div class="view-section space-y-4">
+          <!-- Pipeline Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-card">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="inline-flex items-center gap-2 rounded-xl bg-brand-tealSoft px-3 py-1.5 text-[12.5px] font-semibold text-brand-tealDark">
+                <i data-lucide="move" class="h-3.5 w-3.5"></i> Drag cards between stages
+              </div>
+              <span class="text-[13px] text-brand-muted">Total Value: <strong class="text-brand-text">${formatCurrency(totalVal)}</strong> · <strong>${data.length}</strong> Deals</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="switchView('leads')" class="inline-flex items-center gap-1.5 rounded-xl border border-brand-border px-3 py-1.5 text-[12.5px] font-semibold text-brand-text hover:bg-brand-bg">
+                <i data-lucide="list" class="h-3.5 w-3.5"></i> List View
+              </button>
+              <button onclick="switchView('capture')" class="inline-flex items-center gap-1.5 rounded-xl bg-brand-teal px-3 py-1.5 text-[12.5px] font-semibold text-white shadow-sm hover:bg-brand-tealDark">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i> Add Deal
+              </button>
+            </div>
+          </div>
+
+          <!-- Kanban Board -->
+          <div class="subtle-scroll flex gap-4 overflow-x-auto pb-4">
+            ${STAGES.map(stage => {
+              const colLeads = data.filter(l => l.stage === stage.id).sort((a, b) => b.score - a.score);
+              const colVal = colLeads.reduce((s, l) => s + Number(l.value), 0);
+              const pct = totalVal ? Math.round((colVal / totalVal) * 100) : 0;
+
+              return `
+                <div class="kanban-col flex w-[285px] shrink-0 flex-col rounded-2xl border-2 border-brand-border bg-white/75 p-3"
+                     data-stage="${stage.id}"
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event, '${stage.id}')">
+                  <!-- Column Header -->
+                  <div class="mb-3 rounded-xl bg-white p-3 shadow-sm border border-brand-border/80">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="h-2.5 w-2.5 rounded-full" style="background:${stage.color}"></span>
+                        <h3 class="font-heading text-[13.5px] font-bold text-brand-text">${stage.label}</h3>
+                      </div>
+                      <span class="rounded-full px-2 py-0.5 text-[11px] font-bold" style="background:${stage.bg};color:${stage.text}">${colLeads.length}</span>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-[11.5px] text-brand-muted">
+                      <span class="font-semibold text-brand-text">${formatCurrency(colVal)}</span>
+                      <span>${pct}% of pipeline</span>
+                    </div>
+                    <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-brand-bg">
+                      <div class="h-full rounded-full" style="width:${pct}%;background:${stage.color}"></div>
+                    </div>
+                  </div>
+
+                  <!-- Cards -->
+                  <div class="flex-1 space-y-2.5">
+                    ${colLeads.length === 0 ? `
+                      <div class="flex h-28 flex-col items-center justify-center rounded-xl border border-dashed border-brand-border text-center text-[12px] text-brand-muted">
+                        <i data-lucide="inbox" class="mb-1 h-5 w-5 opacity-50"></i>
+                        Drop a lead here
+                      </div>
+                    ` : colLeads.map(l => {
+                      const owner = getOwnerMeta(l.owner);
+                      return `
+                        <div class="lead-card rounded-xl border border-brand-border bg-white p-3.5 shadow-card"
+                             draggable="true"
+                             data-lead-id="${l.id}"
+                             ondragstart="handleDragStart(event, '${l.id}')"
+                             ondragend="handleDragEnd(event)">
+                          <div class="flex items-start justify-between gap-2">
+                            <span class="rounded-md bg-brand-bg px-2 py-0.5 text-[10.5px] font-semibold text-brand-muted">${escapeHtml(l.source)}</span>
+                            ${scoreBadgeHtml(l.score, l.tier)}
+                          </div>
+                          <button onclick="openLeadProfile('${l.id}')" class="mt-2.5 block w-full text-left">
+                            <div class="font-heading text-[14px] font-bold text-brand-text hover:text-brand-tealDark">${escapeHtml(l.name)}</div>
+                            <div class="truncate text-[12px] text-brand-muted">${escapeHtml(l.company)} · ${escapeHtml(l.role)}</div>
+                          </button>
+                          <div class="mt-3 flex items-center justify-between border-t border-brand-border/70 pt-2.5">
+                            <span class="font-heading text-[13.5px] font-bold text-brand-text">${formatCurrency(l.value)}</span>
+                            <div class="flex items-center gap-1.5">
+                              <span class="inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white" style="background:${owner.color}" title="${escapeHtml(owner.name)}">${owner.initials}</span>
+                            </div>
+                          </div>
+                          <!-- Mobile-friendly stage mover -->
+                          <div class="mt-2 flex items-center justify-between gap-2">
+                            <span class="text-[10.5px] text-brand-muted">${l.lastActiveDaysAgo === 0 ? 'Active today' : l.lastActiveDaysAgo + 'd ago'}</span>
+                            <select onchange="moveLeadStage('${l.id}', this.value)" aria-label="Move stage" class="rounded-lg border border-brand-border bg-brand-bg px-2 py-0.5 text-[11px] font-medium text-brand-text outline-none focus:border-brand-teal">
+                              ${STAGES.map(st => `<option value="${st.id}" ${st.id === l.stage ? 'selected' : ''}>${st.label}</option>`).join('')}
+                            </select>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDragStart(e, leadId) {
+      draggedLeadId = leadId;
+      e.dataTransfer.setData('text/plain', leadId);
+      e.dataTransfer.effectAllowed = 'move';
+      setTimeout(() => e.target.classList.add('dragging'), 0);
+    }
+    function handleDragEnd(e) {
+      e.target.classList.remove('dragging');
+      document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
+    }
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    }
+    function handleDragLeave(e) {
+      if (!e.currentTarget.contains(e.relatedTarget)) {
+        e.currentTarget.classList.remove('drag-over');
+      }
+    }
+    function handleDrop(e, targetStage) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain') || draggedLeadId;
+      if (id) moveLeadStage(id, targetStage);
+      draggedLeadId = null;
+    }
+
+    // =========================================================================
+    // 3. LEAD LIST (SEARCH, FILTER, SORT, BULK ACTIONS)
+    // =========================================================================
+    function renderLeadList(container) {
+      let data = getFilteredGlobalLeads();
+
+      if (listFilters.stage !== 'All') data = data.filter(l => l.stage === listFilters.stage);
+      if (listFilters.source !== 'All') data = data.filter(l => l.source === listFilters.source);
+      if (listFilters.tier !== 'All') data = data.filter(l => l.tier === listFilters.tier);
+
+      const sorters = {
+        score_desc: (a, b) => b.score - a.score,
+        value_desc: (a, b) => b.value - a.value,
+        name_asc: (a, b) => a.name.localeCompare(b.name),
+        newest: (a, b) => a.createdDaysAgo - b.createdDaysAgo
+      };
+      data.sort(sorters[listFilters.sort] || sorters.score_desc);
+
+      const allSelected = data.length > 0 && data.every(l => selectedLeadIds.has(l.id));
+
+      container.innerHTML = `
+        <div class="view-section space-y-4">
+          <!-- Filters Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-card">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="filterStage" class="rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[12.5px] font-medium outline-none focus:border-brand-teal">
+                <option value="All">All Stages</option>
+                ${STAGES.map(s => `<option value="${s.id}" ${listFilters.stage === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+              </select>
+              <select id="filterSource" class="rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[12.5px] font-medium outline-none focus:border-brand-teal">
+                <option value="All">All Sources</option>
+                ${SOURCES.map(src => `<option value="${src}" ${listFilters.source === src ? 'selected' : ''}>${src}</option>`).join('')}
+              </select>
+              <select id="filterTier" class="rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[12.5px] font-medium outline-none focus:border-brand-teal">
+                <option value="All">All Score Tiers</option>
+                <option value="Hot" ${listFilters.tier === 'Hot' ? 'selected' : ''}>Hot (75–100)</option>
+                <option value="Warm" ${listFilters.tier === 'Warm' ? 'selected' : ''}>Warm (45–74)</option>
+                <option value="Cold" ${listFilters.tier === 'Cold' ? 'selected' : ''}>Cold (0–44)</option>
+              </select>
+              <select id="filterSort" class="rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[12.5px] font-medium outline-none focus:border-brand-teal">
+                <option value="score_desc" ${listFilters.sort === 'score_desc' ? 'selected' : ''}>Sort: Highest Score</option>
+                <option value="value_desc" ${listFilters.sort === 'value_desc' ? 'selected' : ''}>Sort: Deal Value</option>
+                <option value="newest" ${listFilters.sort === 'newest' ? 'selected' : ''}>Sort: Newest First</option>
+                <option value="name_asc" ${listFilters.sort === 'name_asc' ? 'selected' : ''}>Sort: Name A–Z</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportLeadsCSV(getFilteredListForExport())" class="inline-flex items-center gap-1.5 rounded-xl border border-brand-border bg-white px-3.5 py-2 text-[12.5px] font-semibold text-brand-text transition hover:border-brand-teal hover:text-brand-tealDark">
+                <i data-lucide="download" class="h-3.5 w-3.5"></i> Export CSV
+              </button>
+              <button onclick="resetListFilters()" class="rounded-xl px-2.5 py-2 text-[12.5px] font-medium text-brand-muted hover:bg-brand-bg hover:text-brand-text">Reset</button>
+            </div>
+          </div>
+
+          <!-- Bulk Actions Bar -->
+          ${selectedLeadIds.size > 0 ? `
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-teal bg-brand-tealSoft px-4 py-3 shadow-sm">
+              <div class="flex items-center gap-2 text-[13px] font-semibold text-brand-tealDark">
+                <i data-lucide="check-square" class="h-4 w-4"></i>
+                <span>${selectedLeadIds.size} lead${selectedLeadIds.size > 1 ? 's' : ''} selected</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="bulkStageSelect" class="rounded-lg border border-brand-teal/40 bg-white px-2.5 py-1.5 text-[12px] font-semibold outline-none">
+                  <option value="">Move to stage…</option>
+                  ${STAGES.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}
+                </select>
+                <button onclick="applyBulkStage()" class="rounded-lg bg-brand-teal px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-tealDark">Apply</button>
+                <button onclick="openBulkEmailModal()" class="inline-flex items-center gap-1 rounded-lg bg-brand-purple px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-brand-purpleDark">
+                  <i data-lucide="mail" class="h-3.5 w-3.5"></i> Bulk Email
+                </button>
+                <button onclick="deleteSelectedLeads()" class="inline-flex items-center gap-1 rounded-lg bg-brand-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:opacity-90">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i> Delete
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Table Card -->
+          <div class="rounded-2xl border border-brand-border bg-white shadow-card overflow-hidden">
+            <div class="subtle-scroll overflow-x-auto">
+              <table class="w-full min-w-[860px] text-left">
+                <thead class="bg-brand-bg/90 border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-muted">
+                  <tr>
+                    <th class="w-10 px-4 py-3.5">
+                      <input type="checkbox" ${allSelected ? 'checked' : ''} onchange="toggleSelectAll(this.checked)" class="h-4 w-4 rounded accent-brand-teal" />
+                    </th>
+                    <th class="px-3 py-3.5">Lead / Company</th>
+                    <th class="px-3 py-3.5">Stage</th>
+                    <th class="px-3 py-3.5">Lead Score</th>
+                    <th class="px-3 py-3.5">Source</th>
+                    <th class="px-3 py-3.5">Owner</th>
+                    <th class="px-3 py-3.5 text-right">Deal Value</th>
+                    <th class="px-4 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-border/70">
+                  ${data.length === 0 ? `
+                    <tr><td colspan="8" class="px-4 py-12 text-center text-brand-muted">No leads match your current filters.</td></tr>
+                  ` : data.map(l => {
+                    const owner = getOwnerMeta(l.owner);
+                    const checked = selectedLeadIds.has(l.id);
+                    return `
+                      <tr class="transition hover:bg-brand-bg/55 ${checked ? 'bg-brand-tealSoft/30' : ''}">
+                        <td class="px-4 py-3">
+                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSelectOne('${l.id}', this.checked)" class="h-4 w-4 rounded accent-brand-teal" />
+                        </td>
+                        <td class="px-3 py-3">
+                          <button onclick="openLeadProfile('${l.id}')" class="flex items-center gap-3 text-left group">
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-tealSoft to-brand-purpleSoft font-heading text-xs font-bold text-brand-text">
+                              ${getInitials(l.name)}
+                            </div>
+                            <div>
+                              <div class="font-semibold text-brand-text group-hover:text-brand-tealDark">${escapeHtml(l.name)}</div>
+                              <div class="text-[12px] text-brand-muted">${escapeHtml(l.company)} · ${escapeHtml(l.email)}</div>
+                            </div>
+                          </button>
+                        </td>
+                        <td class="px-3 py-3">${stagePillHtml(l.stage)}</td>
+                        <td class="px-3 py-3">${scoreBadgeHtml(l.score, l.tier)}</td>
+                        <td class="px-3 py-3 text-[12.5px] font-medium text-brand-muted">${escapeHtml(l.source)}</td>
+                        <td class="px-3 py-3">
+                          <div class="flex items-center gap-2">
+                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white" style="background:${owner.color}">${owner.initials}</span>
+                            <span class="text-[12.5px] text-brand-text">${escapeHtml(owner.name)}</span>
+                          </div>
+                        </td>
+                        <td class="px-3 py-3 text-right font-heading font-bold text-brand-text">${formatCurrency(l.value)}</td>
+                        <td class="px-4 py-3 text-right">
+                          <div class="inline-flex items-center gap-1">
+                            <button onclick="openEmailModal('${l.id}')" class="rounded-lg p-1.5 text-brand-muted hover:bg-brand-tealSoft hover:text-brand-tealDark" title="Send Email">
+                              <i data-lucide="mail" class="h-4 w-4"></i>
+                            </button>
+                            <button onclick="openLeadProfile('${l.id}')" class="rounded-lg p-1.5 text-brand-muted hover:bg-brand-purpleSoft hover:text-brand-purple" title="View Profile">
+                              <i data-lucide="external-link" class="h-4 w-4"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="flex items-center justify-between border-t border-brand-border bg-brand-bg/50 px-4 py-2.5 text-[12px] text-brand-muted">
+              <span>Showing <strong class="text-brand-text">${data.length}</strong> of ${leads.length} total leads</span>
+              <span>Pipeline sum: <strong class="text-brand-text">${formatCurrency(data.reduce((s, l) => s + Number(l.value), 0))}</strong></span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('filterStage')?.addEventListener('change', e => { listFilters.stage = e.target.value; renderLeadList(container); lucide.createIcons(); });
+      document.getElementById('filterSource')?.addEventListener('change', e => { listFilters.source = e.target.value; renderLeadList(container); lucide.createIcons(); });
+      document.getElementById('filterTier')?.addEventListener('change', e => { listFilters.tier = e.target.value; renderLeadList(container); lucide.createIcons(); });
+      document.getElementById('filterSort')?.addEventListener('change', e => { listFilters.sort = e.target.value; renderLeadList(container); lucide.createIcons(); });
+    }
+
+    function getFilteredListForExport() {
+      let data = getFilteredGlobalLeads();
+      if (listFilters.stage !== 'All') data = data.filter(l => l.stage === listFilters.stage);
+      if (listFilters.source !== 'All') data = data.filter(l => l.source === listFilters.source);
+      if (listFilters.tier !== 'All') data = data.filter(l => l.tier === listFilters.tier);
+      return data;
+    }
+
+    function resetListFilters() {
+      listFilters = { stage: 'All', source: 'All', tier: 'All', sort: 'score_desc' };
+      globalQuery = '';
+      document.getElementById('globalSearchInput').value = '';
+      renderCurrentView();
+    }
+
+    function toggleSelectOne(id, checked) {
+      if (checked) selectedLeadIds.add(id); else selectedLeadIds.delete(id);
+      renderCurrentView();
+    }
+
+    function toggleSelectAll(checked) {
+      const visible = getFilteredListForExport();
+      if (checked) visible.forEach(l => selectedLeadIds.add(l.id));
+      else visible.forEach(l => selectedLeadIds.delete(l.id));
+      renderCurrentView();
+    }
+
+    function applyBulkStage() {
+      const stage = document.getElementById('bulkStageSelect')?.value;
+      if (!stage) return;
+      const count = selectedLeadIds.size;
+      selectedLeadIds.forEach(id => {
+        const l = leads.find(x => x.id === id);
+        if (l) {
+          l.stage = stage;
+          logActivity(id, 'stage', `Bulk moved to ${getStageMeta(stage).label}`, `Updated via bulk action.`);
+        }
+      });
+      selectedLeadIds.clear();
+      persistState();
+      showToast(`Moved ${count} lead(s) to ${getStageMeta(stage).label}`, 'success');
+      renderCurrentView();
+    }
+
+    function deleteSelectedLeads() {
+      const count = selectedLeadIds.size;
+      leads = leads.filter(l => !selectedLeadIds.has(l.id));
+      if (!leads.find(l => l.id === selectedLeadId) && leads.length) selectedLeadId = leads[0].id;
+      selectedLeadIds.clear();
+      persistState();
+      showToast(`Removed ${count} selected lead(s)`, 'accent');
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 4. LEAD PROFILE
+    // =========================================================================
+    function renderLeadProfile(container) {
+      const enriched = getEnrichedLeads();
+      const lead = enriched.find(l => l.id === selectedLeadId) || enriched[0];
+      if (!lead) {
+        container.innerHTML = `<div class="rounded-2xl border border-brand-border bg-white p-10 text-center text-brand-muted">No leads found. <button onclick="switchView('capture')" class="font-semibold text-brand-tealDark underline">Capture your first lead</button>.</div>`;
+        return;
+      }
+      selectedLeadId = lead.id;
+      const leadActs = activities.filter(a => a.leadId === lead.id);
+      const owner = getOwnerMeta(lead.owner);
+      const radius = 44;
+      const circ = 2 * Math.PI * radius;
+      const offset = circ - (lead.score / 100) * circ;
+      const gaugeColor = lead.tier === 'Hot' ? '#FF6B6B' : lead.tier === 'Warm' ? '#7C4DFF' : '#00BCD4';
+
+      container.innerHTML = `
+        <div class="view-section space-y-5">
+          <!-- Lead Switcher Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-border bg-white p-3.5 shadow-card">
+            <button onclick="switchView('leads')" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12.5px] font-semibold text-brand-muted hover:bg-brand-bg hover:text-brand-text">
+              <i data-lucide="arrow-left" class="h-4 w-4"></i> Back to Lead List
+            </button>
+            <div class="flex items-center gap-2">
+              <span class="text-[12px] text-brand-muted">Switch Lead:</span>
+              <select onchange="openLeadProfile(this.value)" class="rounded-xl border border-brand-border bg-brand-bg px-3 py-1.5 text-[12.5px] font-semibold outline-none focus:border-brand-teal">
+                ${enriched.map(l => `<option value="${l.id}" ${l.id === lead.id ? 'selected' : ''}>${escapeHtml(l.name)} — ${escapeHtml(l.company)} (${l.score})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <!-- Left Column: Profile Card & Contact Info -->
+            <div class="space-y-5">
+              <div class="rounded-2xl border border-brand-border bg-white p-6 shadow-card">
+                <div class="flex flex-col items-center text-center">
+                  <div class="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-teal to-brand-purple font-heading text-2xl font-bold text-white shadow-glowTeal">
+                    ${getInitials(lead.name)}
+                    <span class="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white" title="Verified Lead">
+                      <i data-lucide="check" class="h-3.5 w-3.5"></i>
+                    </span>
+                  </div>
+                  <h2 class="mt-4 font-heading text-[20px] font-bold text-brand-text">${escapeHtml(lead.name)}</h2>
+                  <p class="text-[13px] text-brand-muted">${escapeHtml(lead.role)} at <strong class="text-brand-text">${escapeHtml(lead.company)}</strong></p>
+                  <div class="mt-3 flex flex-wrap justify-center gap-2">
+                    ${stagePillHtml(lead.stage)}
+                    ${scoreBadgeHtml(lead.score, lead.tier)}
+                  </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="mt-5 grid grid-cols-3 gap-2">
+                  <button onclick="openEmailModal('${lead.id}')" class="flex flex-col items-center gap-1 rounded-xl border border-brand-border bg-brand-bg py-2.5 text-[11.5px] font-semibold text-brand-text transition hover:border-brand-teal hover:bg-brand-tealSoft hover:text-brand-tealDark">
+                    <i data-lucide="mail" class="h-4 w-4"></i> Email
+                  </button>
+                  <button onclick="quickLogProfileAction('${lead.id}', 'call', 'Outbound phone call')" class="flex flex-col items-center gap-1 rounded-xl border border-brand-border bg-brand-bg py-2.5 text-[11.5px] font-semibold text-brand-text transition hover:border-brand-purple hover:bg-brand-purpleSoft hover:text-brand-purple">
+                    <i data-lucide="phone" class="h-4 w-4"></i> Log Call
+                  </button>
+                  <button onclick="quickLogProfileAction('${lead.id}', 'meeting', 'Scheduled follow-up demo')" class="flex flex-col items-center gap-1 rounded-xl border border-brand-border bg-brand-bg py-2.5 text-[11.5px] font-semibold text-brand-text transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700">
+                    <i data-lucide="calendar-plus" class="h-4 w-4"></i> Meeting
+                  </button>
+                </div>
+
+                <!-- Details -->
+                <div class="mt-5 space-y-3 border-t border-brand-border pt-4 text-[13px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-brand-muted"><i data-lucide="mail" class="h-4 w-4"></i>Email</span>
+                    <span class="truncate font-medium text-brand-text">${escapeHtml(lead.email)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-brand-muted"><i data-lucide="phone" class="h-4 w-4"></i>Phone</span>
+                    <span class="font-medium text-brand-text">${escapeHtml(lead.phone)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-brand-muted"><i data-lucide="map-pin" class="h-4 w-4"></i>Location</span>
+                    <span class="font-medium text-brand-text">${escapeHtml(lead.location)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-brand-muted"><i data-lucide="building-2" class="h-4 w-4"></i>Company Size</span>
+                    <span class="font-medium text-brand-text">${escapeHtml(lead.size)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-brand-muted"><i data-lucide="dollar-sign" class="h-4 w-4"></i>Deal Value</span>
+                    <span class="font-heading font-bold text-brand-tealDark">${formatCurrency(lead.value)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-brand-muted"><i data-lucide="user-check" class="h-4 w-4"></i>Owner</span>
+                    <span class="inline-flex items-center gap-1.5 font-medium text-brand-text">
+                      <span class="h-5 w-5 rounded-full text-[9px] font-bold text-white flex items-center justify-center" style="background:${owner.color}">${owner.initials}</span>
+                      ${escapeHtml(owner.name)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Score Gauge Card -->
+              <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-heading text-[15px] font-bold text-brand-text">Lead Score Breakdown</h3>
+                  <button onclick="switchView('scoring')" class="text-[11.5px] font-semibold text-brand-purple hover:underline">Edit rules</button>
+                </div>
+                <div class="mt-4 flex items-center gap-5">
+                  <svg class="h-24 w-24 shrink-0 -rotate-90" viewBox="0 0 110 110">
+                    <circle cx="55" cy="55" r="${radius}" fill="none" stroke="#EAF3F5" stroke-width="10" />
+                    <circle cx="55" cy="55" r="${radius}" fill="none" stroke="${gaugeColor}" stroke-width="10"
+                      stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+                    <text x="55" y="55" text-anchor="middle" dominant-baseline="central" transform="rotate(90 55 55)"
+                      fill="#1A1625" font-family="Poppins" font-size="22" font-weight="700">${lead.score}</text>
+                  </svg>
+                  <div class="space-y-1">
+                    <div class="font-heading text-[15px] font-bold text-brand-text">${lead.tier} Priority</div>
+                    <p class="text-[12px] text-brand-muted">${lead.matched.length} active scoring rules matched (+ base 15 pts).</p>
+                  </div>
+                </div>
+                <div class="mt-4 space-y-1.5">
+                  ${lead.matched.map(r => `
+                    <div class="flex items-center justify-between rounded-lg bg-brand-bg px-3 py-1.5 text-[12px]">
+                      <span class="truncate text-brand-text">${escapeHtml(r.label)}</span>
+                      <span class="shrink-0 font-bold ${r.points >= 0 ? 'text-emerald-600' : 'text-brand-accent'}">${r.points >= 0 ? '+' : ''}${r.points}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 2 Columns: Stage Progress, Notes, Activity History -->
+            <div class="space-y-5 lg:col-span-2">
+              <!-- Interactive Stage Stepper -->
+              <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+                <div class="mb-3 flex items-center justify-between">
+                  <h3 class="font-heading text-[15px] font-bold text-brand-text">Pipeline Stage Progress</h3>
+                  <span class="text-[12px] text-brand-muted">Click any stage to advance</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  ${STAGES.map((s, idx) => {
+                    const currentIdx = STAGES.findIndex(x => x.id === lead.stage);
+                    const done = idx < currentIdx;
+                    const active = idx === currentIdx;
+                    return `
+                      <button onclick="moveLeadStage('${lead.id}', '${s.id}')" class="rounded-xl border px-2 py-2.5 text-center transition ${active ? 'border-brand-teal bg-brand-teal text-white shadow-glowTeal' : done ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-brand-border bg-brand-bg text-brand-muted hover:border-brand-teal'}">
+                        <div class="text-[10px] font-bold uppercase opacity-80">Step ${idx + 1}</div>
+                        <div class="mt-0.5 text-[12px] font-bold">${s.label}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Notes Card -->
+              <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+                <h3 class="font-heading text-[15px] font-bold text-brand-text">Internal Notes & Context</h3>
+                <p class="mt-2 rounded-xl bg-brand-bg p-3.5 text-[13px] leading-relaxed text-brand-text">${escapeHtml(lead.notes || 'No notes recorded yet.')}</p>
+                <div class="mt-3 flex gap-2">
+                  <input id="profileNoteInput" type="text" placeholder="Add a quick note or next step..." class="flex-1 rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+                  <button onclick="addProfileNote('${lead.id}')" class="rounded-xl bg-brand-purple px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-purpleDark">Add Note</button>
+                </div>
+              </div>
+
+              <!-- Lead Activity History -->
+              <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+                <div class="mb-4 flex items-center justify-between">
+                  <h3 class="font-heading text-[15px] font-bold text-brand-text">Activity History (${leadActs.length})</h3>
+                  <button onclick="switchView('timeline')" class="text-[12px] font-semibold text-brand-tealDark hover:underline">Full Timeline</button>
+                </div>
+                <div class="space-y-4">
+                  ${leadActs.length === 0 ? `<p class="text-[13px] text-brand-muted">No logged activities yet for this lead. Use the quick actions above to log a call or email.</p>` :
+                    leadActs.map(a => `
+                      <div class="relative flex gap-3.5 pb-4 border-l-2 border-brand-border pl-4 last:pb-0">
+                        <span class="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-white bg-brand-teal"></span>
+                        <div class="flex-1">
+                          <div class="flex flex-wrap items-center justify-between gap-1">
+                            <span class="font-semibold text-brand-text">${escapeHtml(a.title)}</span>
+                            <span class="text-[11px] text-brand-muted">${escapeHtml(a.time)} · ${escapeHtml(a.actor)}</span>
+                          </div>
+                          <p class="mt-1 text-[12.5px] text-brand-muted">${escapeHtml(a.detail)}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addProfileNote(leadId) {
+      const inp = document.getElementById('profileNoteInput');
+      const val = (inp?.value || '').trim();
+      if (!val) return;
+      logActivity(leadId, 'note', 'Note added', val);
+      const l = leads.find(x => x.id === leadId);
+      if (l) l.notes = val;
+      persistState();
+      showToast('Note logged to lead profile', 'purple');
+      renderCurrentView();
+    }
+
+    function quickLogProfileAction(leadId, type, title) {
+      const l = leads.find(x => x.id === leadId);
+      if (!l) return;
+      logActivity(leadId, type, title, `${title} with ${l.name} (${l.company}).`);
+      showToast(`${title} logged`, 'teal');
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 5. LEAD SCORING
+    // =========================================================================
+    function renderLeadScoring(container) {
+      const enriched = getEnrichedLeads().sort((a, b) => b.score - a.score);
+      const hot = enriched.filter(l => l.tier === 'Hot').length;
+      const warm = enriched.filter(l => l.tier === 'Warm').length;
+      const cold = enriched.filter(l => l.tier === 'Cold').length;
+      const avg = enriched.length ? Math.round(enriched.reduce((s, l) => s + l.score, 0) / enriched.length) : 0;
+
+      container.innerHTML = `
+        <div class="view-section space-y-5">
+          <!-- Tier KPI Summary -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div class="rounded-2xl border border-brand-border bg-white p-4 shadow-card">
+              <p class="text-[11px] font-bold uppercase text-brand-muted">Avg Lead Score</p>
+              <div class="mt-1 font-heading text-[26px] font-bold text-brand-text">${avg}<span class="text-[14px] font-medium text-brand-muted">/100</span></div>
+            </div>
+            <div class="rounded-2xl border border-[#FFCDD2] bg-[#FFEBEE] p-4">
+              <p class="text-[11px] font-bold uppercase text-[#D93838]">Hot Leads (75–100)</p>
+              <div class="mt-1 font-heading text-[26px] font-bold text-[#D93838]">${hot}</div>
+            </div>
+            <div class="rounded-2xl border border-[#D1C4E9] bg-[#EDE7F6] p-4">
+              <p class="text-[11px] font-bold uppercase text-[#5E35B1]">Warm Leads (45–74)</p>
+              <div class="mt-1 font-heading text-[26px] font-bold text-[#5E35B1]">${warm}</div>
+            </div>
+            <div class="rounded-2xl border border-[#B2EBF2] bg-[#E0F7FA] p-4">
+              <p class="text-[11px] font-bold uppercase text-[#00838F]">Cold Leads (0–44)</p>
+              <div class="mt-1 font-heading text-[26px] font-bold text-[#00838F]">${cold}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 xl:grid-cols-5">
+            <!-- Scoring Rules Engine -->
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card xl:col-span-3">
+              <div class="mb-4 flex items-center justify-between">
+                <div>
+                  <h2 class="font-heading text-[16px] font-bold text-brand-text">Interactive Scoring Rules Engine</h2>
+                  <p class="text-[12px] text-brand-muted">Toggle rules or drag sliders — every lead score recalculates live</p>
+                </div>
+                <span class="rounded-full bg-brand-purpleSoft px-2.5 py-1 text-[11px] font-bold text-brand-purple">Base: 15 pts</span>
+              </div>
+              <div class="space-y-3">
+                ${scoringRules.map(r => `
+                  <div class="rounded-xl border border-brand-border p-3.5 transition ${r.active ? 'bg-white' : 'bg-brand-bg/60 opacity-65'}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <label class="flex cursor-pointer items-center gap-2.5">
+                        <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleScoringRule('${r.id}', this.checked)" class="h-4 w-4 rounded accent-brand-teal" />
+                        <div>
+                          <div class="text-[13.5px] font-semibold text-brand-text">${escapeHtml(r.label)}</div>
+                          <div class="text-[11.5px] text-brand-muted">${escapeHtml(r.desc)}</div>
+                        </div>
+                      </label>
+                      <span class="rounded-full px-2.5 py-0.5 text-[12px] font-bold ${r.points >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-accentSoft text-[#D93838]'}">${r.points >= 0 ? '+' : ''}${r.points} pts</span>
+                    </div>
+                    <div class="mt-2.5 flex items-center gap-3 pl-6">
+                      <input type="range" min="-30" max="40" step="5" value="${r.points}" ${!r.active ? 'disabled' : ''}
+                        oninput="updateRulePoints('${r.id}', this.value)" class="range-teal flex-1" />
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Score Distribution Chart & Top Ranked -->
+            <div class="space-y-5 xl:col-span-2">
+              <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+                <h2 class="font-heading text-[16px] font-bold text-brand-text">Score Distribution</h2>
+                <p class="mb-3 text-[12px] text-brand-muted">Live breakdown across priority tiers</p>
+                <div class="relative h-52">
+                  <canvas id="scoringDistChart"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+                <h2 class="mb-3 font-heading text-[16px] font-bold text-brand-text">Top Scored Leads</h2>
+                <div class="space-y-2.5">
+                  ${enriched.slice(0, 6).map((l, idx) => `
+                    <button onclick="openLeadProfile('${l.id}')" class="flex w-full items-center gap-3 rounded-xl border border-brand-border/70 p-2.5 text-left transition hover:border-brand-teal hover:bg-brand-bg">
+                      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-bg font-heading text-[11px] font-bold text-brand-muted">${idx + 1}</span>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="truncate text-[13px] font-semibold text-brand-text">${escapeHtml(l.name)}</span>
+                          <span class="font-heading text-[13px] font-bold text-brand-text">${l.score}</span>
+                        </div>
+                        <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-brand-bg">
+                          <div class="h-full rounded-full ${l.tier === 'Hot' ? 'bg-brand-accent' : l.tier === 'Warm' ? 'bg-brand-purple' : 'bg-brand-teal'}" style="width:${l.score}%"></div>
+                        </div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const ctx = document.getElementById('scoringDistChart');
+      if (ctx) {
+        activeCharts.push(new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Cold (0–44)', 'Warm (45–74)', 'Hot (75–100)'],
+            datasets: [{
+              label: 'Leads',
+              data: [cold, warm, hot],
+              backgroundColor: ['#00BCD4', '#7C4DFF', '#FF6B6B'],
+              borderRadius: 10,
+              maxBarThickness: 56
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#EAF3F5' } },
+              x: { grid: { display: false } }
+            }
+          }
+        }));
+      }
+    }
+
+    function toggleScoringRule(ruleId, active) {
+      const r = scoringRules.find(x => x.id === ruleId);
+      if (r) r.active = active;
+      persistState();
+      renderCurrentView();
+    }
+
+    function updateRulePoints(ruleId, pts) {
+      const r = scoringRules.find(x => x.id === ruleId);
+      if (r) r.points = Number(pts);
+      persistState();
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 6. CONVERSION TRACKING
+    // =========================================================================
+    function renderConversion(container) {
+      const data = getEnrichedLeads();
+      const total = data.length || 1;
+      const cumulativeCounts = STAGES.map((st, idx) =>
+        data.filter(l => STAGES.findIndex(x => x.id === l.stage) >= idx).length
+      );
+      const funnelWidths = [100, 82, 66, 48, 34];
+
+      const sourceStats = SOURCES.map(src => {
+        const list = data.filter(l => l.source === src);
+        const won = list.filter(l => l.stage === 'Won').length;
+        const qual = list.filter(l => ['Qualified', 'Proposal', 'Won'].includes(l.stage)).length;
+        const val = list.reduce((s, l) => s + Number(l.value), 0);
+        return {
+          source: src,
+          count: list.length,
+          qualRate: list.length ? Math.round((qual / list.length) * 100) : 0,
+          winRate: list.length ? Math.round((won / list.length) * 100) : 0,
+          avgVal: list.length ? Math.round(val / list.length) : 0
+        };
+      });
+
+      container.innerHTML = `
+        <div class="view-section space-y-5">
+          <!-- Funnel Visualization + Conversion Metrics -->
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-5">
+            <div class="rounded-2xl border border-brand-border bg-white p-6 shadow-card lg:col-span-3">
+              <div class="mb-5 flex items-center justify-between">
+                <div>
+                  <h2 class="font-heading text-[16px] font-bold text-brand-text">Interactive Conversion Funnel</h2>
+                  <p class="text-[12px] text-brand-muted">Cumulative progression through each lead stage</p>
+                </div>
+                <span class="rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-bold text-emerald-700">
+                  End-to-End: ${((cumulativeCounts[4] / total) * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div class="flex flex-col items-center space-y-2.5">
+                ${STAGES.map((st, idx) => {
+                  const count = cumulativeCounts[idx];
+                  const prev = idx === 0 ? count : (cumulativeCounts[idx - 1] || 1);
+                  const stepConv = idx === 0 ? 100 : Math.round((count / prev) * 100);
+                  const drop = idx === 0 ? 0 : (100 - stepConv);
+                  return `
+                    <div class="funnel-step flex w-full max-w-xl items-center gap-3">
+                      <div class="flex-1 flex justify-center">
+                        <div class="flex h-12 items-center justify-between rounded-xl px-4 text-white shadow-sm" style="width:${funnelWidths[idx]}%;min-width:190px;background:${st.color}">
+                          <span class="font-heading text-[13px] font-bold">${st.label}</span>
+                          <span class="rounded-full bg-white/25 px-2.5 py-0.5 text-[12px] font-bold">${count}</span>
+                        </div>
+                      </div>
+                      <div class="w-28 shrink-0 text-right text-[11.5px]">
+                        <div class="font-bold text-brand-text">${idx === 0 ? '100% Entry' : stepConv + '% pass'}</div>
+                        ${idx > 0 ? `<div class="text-brand-accent font-medium">-${drop}% drop</div>` : `<div class="text-brand-muted">Baseline</div>`}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card lg:col-span-2">
+              <h2 class="font-heading text-[16px] font-bold text-brand-text">Avg. Days to Conversion</h2>
+              <p class="mb-3 text-[12px] text-brand-muted">Monthly velocity improvement (target: 28d)</p>
+              <div class="relative h-64">
+                <canvas id="convVelocityChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Source Conversion Table -->
+          <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+            <h2 class="mb-4 font-heading text-[16px] font-bold text-brand-text">Conversion Rate by Lead Source</h2>
+            <div class="subtle-scroll overflow-x-auto">
+              <table class="w-full min-w-[600px] text-left">
+                <thead>
+                  <tr class="border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-muted">
+                    <th class="pb-3">Source Channel</th>
+                    <th class="pb-3">Total Leads</th>
+                    <th class="pb-3">Qualified Rate</th>
+                    <th class="pb-3">Win Rate</th>
+                    <th class="pb-3 text-right">Avg Deal Value</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-border/60">
+                  ${sourceStats.map(s => `
+                    <tr>
+                      <td class="py-3 font-semibold text-brand-text">${escapeHtml(s.source)}</td>
+                      <td class="py-3 text-brand-muted">${s.count}</td>
+                      <td class="py-3">
+                        <div class="flex items-center gap-2">
+                          <div class="h-2 w-24 overflow-hidden rounded-full bg-brand-bg">
+                            <div class="h-full rounded-full bg-brand-teal" style="width:${s.qualRate}%"></div>
+                          </div>
+                          <span class="text-[12px] font-semibold">${s.qualRate}%</span>
+                        </div>
+                      </td>
+                      <td class="py-3">
+                        <span class="rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${s.winRate >= 25 ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-purpleSoft text-brand-purple'}">${s.winRate}%</span>
+                      </td>
+                      <td class="py-3 text-right font-heading font-bold text-brand-text">${formatCurrency(s.avgVal)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const ctx = document.getElementById('convVelocityChart');
+      if (ctx) {
+        activeCharts.push(new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+              { label: 'Avg Days', data: [42, 39, 36, 33, 30, 27], borderColor: '#7C4DFF', backgroundColor: 'rgba(124,77,255,0.12)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 4 },
+              { label: 'Target (28d)', data: [28, 28, 28, 28, 28, 28], borderColor: '#00BCD4', borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+            scales: {
+              y: { beginAtZero: false, min: 20, max: 48, grid: { color: '#EAF3F5' } },
+              x: { grid: { display: false } }
+            }
+          }
+        }));
+      }
+    }
+
+    // =========================================================================
+    // 7. LEAD CAPTURE FORM (LIVE PREDICTIVE SCORE + CREATES REAL LEAD)
+    // =========================================================================
+    function renderCaptureForm(container) {
+      container.innerHTML = `
+        <div class="view-section grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <!-- Form -->
+          <form id="captureLeadForm" class="rounded-2xl border border-brand-border bg-white p-6 shadow-card xl:col-span-2 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border pb-4">
+              <div>
+                <h2 class="font-heading text-[18px] font-bold text-brand-text">Capture New Lead</h2>
+                <p class="text-[12.5px] text-brand-muted">Add a qualified opportunity directly to your pipeline & activity log</p>
+              </div>
+              <span class="rounded-full bg-brand-tealSoft px-3 py-1 text-[11px] font-bold text-brand-tealDark">Auto-Scored</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Full Name *</label>
+                <input id="capName" required type="text" placeholder="e.g. Siddharth Rao" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Job Title / Role *</label>
+                <input id="capRole" required type="text" placeholder="e.g. VP of Sales" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Company Name *</label>
+                <input id="capCompany" required type="text" placeholder="e.g. NovaScale Technologies" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Work Email *</label>
+                <input id="capEmail" required type="email" placeholder="siddharth@novascale.io" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Phone Number</label>
+                <input id="capPhone" type="text" placeholder="+91 98400 12345" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Location</label>
+                <input id="capLocation" type="text" placeholder="Bengaluru, IN" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Company Size</label>
+                <select id="capSize" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white">
+                  <option value="SMB (1–49)">SMB (1–49)</option>
+                  <option value="Mid-Market (50–499)" selected>Mid-Market (50–499)</option>
+                  <option value="Enterprise (500+)">Enterprise (500+)</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Estimated Deal Value (USD)</label>
+                <input id="capValue" type="number" min="0" step="500" value="28000" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Lead Source</label>
+                <select id="capSource" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white">
+                  ${SOURCES.map(s => `<option value="${s}">${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Assign Owner</label>
+                <select id="capOwner" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white">
+                  ${OWNERS.map(o => `<option value="${o.name}">${o.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-brand-border bg-brand-bg p-3">
+              <input id="capDemo" type="checkbox" checked class="h-4 w-4 rounded accent-brand-teal" />
+              <span class="text-[13px] font-medium text-brand-text">Lead requested a live product demo or visited pricing page</span>
+            </label>
+
+            <div>
+              <label class="mb-1.5 block text-[12px] font-semibold text-brand-text">Qualification Notes</label>
+              <textarea id="capNotes" rows="3" placeholder="Pain points, timeline, or key decision criteria..." class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2.5 text-[13px] outline-none focus:border-brand-teal focus:bg-white"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <button type="reset" class="rounded-xl border border-brand-border px-4 py-2.5 text-[13px] font-semibold text-brand-muted hover:bg-brand-bg">Clear Form</button>
+              <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand-teal px-5 py-2.5 text-[13px] font-semibold text-white shadow-glowTeal transition hover:bg-brand-tealDark">
+                <i data-lucide="plus-circle" class="h-4 w-4"></i> Save Lead to Pipeline
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Predictive Score Preview -->
+          <div class="space-y-5">
+            <div class="rounded-2xl border border-brand-border bg-white p-6 shadow-card">
+              <h3 class="font-heading text-[16px] font-bold text-brand-text">Live Predictive Score</h3>
+              <p class="mt-0.5 text-[12px] text-brand-muted">Updates automatically as you enter lead details</p>
+              <div id="liveCaptureScoreBox" class="mt-5 flex flex-col items-center rounded-2xl bg-brand-bg p-5 text-center"></div>
+              <div id="liveCaptureRulesList" class="mt-4 space-y-1.5"></div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-gradient-to-br from-[#1A1625] to-[#2B2342] p-5 text-white shadow-card">
+              <div class="flex items-center justify-between">
+                <span class="text-[12px] font-bold text-brand-teal">EMBED SNIPPET</span>
+                <button type="button" onclick="copyEmbedSnippet()" class="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-semibold hover:bg-white/20">Copy</button>
+              </div>
+              <pre class="mt-3 overflow-x-auto rounded-xl bg-black/30 p-3 text-[11px] text-teal-200">&lt;script src="https://leadpulse.app/capture.js"
+  data-form="UX-CRM-002"&gt;&lt;/script&gt;</pre>
+              <p class="mt-2.5 text-[11.5px] text-slate-300">Drop onto any landing page for instant CRM capture.</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const updateLivePreview = () => {
+        const draft = {
+          email: document.getElementById('capEmail')?.value || '',
+          role: document.getElementById('capRole')?.value || '',
+          size: document.getElementById('capSize')?.value || 'Mid-Market (50–499)',
+          value: Number(document.getElementById('capValue')?.value || 0),
+          source: document.getElementById('capSource')?.value || 'Website',
+          demoVisited: document.getElementById('capDemo')?.checked || false,
+          lastActiveDaysAgo: 0
+        };
+        const { score, tier, matched } = computeLeadScore(draft);
+        const box = document.getElementById('liveCaptureScoreBox');
+        const list = document.getElementById('liveCaptureRulesList');
+        if (box) {
+          box.innerHTML = `
+            <div class="font-heading text-[42px] font-extrabold leading-none text-brand-text">${score}</div>
+            <div class="mt-2">${scoreBadgeHtml(score, tier)}</div>
+            <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white">
+              <div class="h-full rounded-full transition-all duration-300 ${tier === 'Hot' ? 'bg-brand-accent' : tier === 'Warm' ? 'bg-brand-purple' : 'bg-brand-teal'}" style="width:${score}%"></div>
+            </div>
+          `;
+        }
+        if (list) {
+          list.innerHTML = matched.length
+            ? matched.map(r => `<div class="flex items-center justify-between rounded-lg bg-brand-bg px-3 py-1.5 text-[12px]"><span>${escapeHtml(r.label)}</span><span class="font-bold text-emerald-600">+${r.points}</span></div>`).join('')
+            : `<p class="text-center text-[12px] text-brand-muted">Enter a work email or VP role to boost score.</p>`;
+        }
+        if (window.lucide) lucide.createIcons({ nodes: [box] });
+      };
+
+      ['capEmail', 'capRole', 'capSize', 'capValue', 'capSource', 'capDemo'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', updateLivePreview);
+        document.getElementById(id)?.addEventListener('change', updateLivePreview);
+      });
+      updateLivePreview();
+
+      document.getElementById('captureLeadForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const newId = 'LD-' + (1000 + leads.length + Math.floor(Math.random() * 50) + 1);
+        const newLead = {
+          id: newId,
+          name: document.getElementById('capName').value.trim(),
+          role: document.getElementById('capRole').value.trim(),
+          company: document.getElementById('capCompany').value.trim(),
+          email: document.getElementById('capEmail').value.trim(),
+          phone: document.getElementById('capPhone').value.trim() || '—',
+          location: document.getElementById('capLocation').value.trim() || 'Remote',
+          size: document.getElementById('capSize').value,
+          source: document.getElementById('capSource').value,
+          stage: 'New',
+          value: Number(document.getElementById('capValue').value || 0),
+          owner: document.getElementById('capOwner').value,
+          createdDaysAgo: 0,
+          lastActiveDaysAgo: 0,
+          demoVisited: document.getElementById('capDemo').checked,
+          notes: document.getElementById('capNotes').value.trim() || 'Captured via LeadPulse inbound form.'
+        };
+        leads.unshift(newLead);
+        logActivity(newId, 'form', 'New lead captured', `${newLead.name} (${newLead.company}) added via Lead Capture Form (${newLead.source}).`);
+        persistState();
+        showToast(`${newLead.name} added to Pipeline!`, 'success');
+        openLeadProfile(newId);
+      });
+    }
+
+    // =========================================================================
+    // 8. ACTIVITY TIMELINE
+    // =========================================================================
+    function renderTimeline(container) {
+      const types = [
+        { id: 'all', label: 'All' },
+        { id: 'email', label: 'Emails' },
+        { id: 'call', label: 'Calls' },
+        { id: 'meeting', label: 'Meetings' },
+        { id: 'stage', label: 'Stage Moves' },
+        { id: 'note', label: 'Notes' },
+        { id: 'form', label: 'Captures' }
+      ];
+      const filtered = timelineFilter === 'all' ? activities : activities.filter(a => a.type === timelineFilter);
+
+      container.innerHTML = `
+        <div class="view-section grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <!-- Timeline Stream -->
+          <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card xl:col-span-2">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-heading text-[16px] font-bold text-brand-text">Activity Stream (${filtered.length})</h2>
+              <div class="flex flex-wrap gap-1.5">
+                ${types.map(t => `
+                  <button onclick="timelineFilter='${t.id}'; renderCurrentView()" class="rounded-full px-3 py-1 text-[11.5px] font-semibold transition ${timelineFilter === t.id ? 'bg-brand-teal text-white' : 'bg-brand-bg text-brand-muted hover:text-brand-text'}">${t.label}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-4">
+              ${filtered.map(a => {
+                const l = leads.find(x => x.id === a.leadId);
+                const iconMap = { email: 'mail', call: 'phone', meeting: 'calendar', stage: 'git-branch', note: 'file-text', form: 'file-plus-2' };
+                const badgeBg = { email: '#E0F7FA', call: '#EDE7F6', meeting: '#FEF3C7', stage: '#D1FAE5', note: '#F1F5F9', form: '#FFEBEE' }[a.type] || '#E0F7FA';
+                const badgeText = { email: '#00838F', call: '#5E35B1', meeting: '#B45309', stage: '#047857', note: '#475569', form: '#D93838' }[a.type] || '#00838F';
+                return `
+                  <div class="flex items-start gap-3.5 rounded-xl border border-brand-border/80 bg-brand-bg/35 p-3.5 transition hover:border-brand-teal hover:bg-white">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style="background:${badgeBg};color:${badgeText}">
+                      <i data-lucide="${iconMap[a.type] || 'activity'}" class="h-4 w-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-semibold text-brand-text">${escapeHtml(a.title)}</div>
+                        <span class="text-[11px] text-brand-muted">${escapeHtml(a.time)}</span>
+                      </div>
+                      <p class="mt-0.5 text-[12.5px] text-brand-muted">${escapeHtml(a.detail)}</p>
+                      <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span class="rounded-full bg-white px-2.5 py-0.5 font-semibold text-brand-muted border border-brand-border">By ${escapeHtml(a.actor)}</span>
+                        ${l ? `<button onclick="openLeadProfile('${l.id}')" class="rounded-full bg-brand-tealSoft px-2.5 py-0.5 font-semibold text-brand-tealDark hover:underline">${escapeHtml(l.name)} · ${escapeHtml(l.company)}</button>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Quick Activity Logger -->
+          <div class="h-fit rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+            <h3 class="font-heading text-[16px] font-bold text-brand-text">Log New Activity</h3>
+            <p class="mb-4 text-[12px] text-brand-muted">Keep every customer touchpoint synced</p>
+            <form id="quickActivityForm" class="space-y-3.5">
+              <div>
+                <label class="mb-1 block text-[12px] font-semibold">Select Lead</label>
+                <select id="actLeadId" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[13px] outline-none focus:border-brand-teal">
+                  ${leads.map(l => `<option value="${l.id}">${escapeHtml(l.name)} (${escapeHtml(l.company)})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[12px] font-semibold">Activity Type</label>
+                <select id="actType" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[13px] outline-none focus:border-brand-teal">
+                  <option value="call">Phone Call</option>
+                  <option value="email">Email Sent</option>
+                  <option value="meeting">Meeting / Demo</option>
+                  <option value="note">Internal Note</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[12px] font-semibold">Headline *</label>
+                <input id="actTitle" required type="text" placeholder="e.g. Sent pricing proposal" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[13px] outline-none focus:border-brand-teal" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[12px] font-semibold">Summary *</label>
+                <textarea id="actDetail" required rows="3" placeholder="What happened and what is the next step?" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3 py-2 text-[13px] outline-none focus:border-brand-teal"></textarea>
+              </div>
+              <button type="submit" class="w-full rounded-xl bg-brand-purple py-2.5 text-[13px] font-semibold text-white shadow-glowPurple transition hover:bg-brand-purpleDark">
+                Log Activity
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('quickActivityForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        logActivity(
+          document.getElementById('actLeadId').value,
+          document.getElementById('actType').value,
+          document.getElementById('actTitle').value.trim(),
+          document.getElementById('actDetail').value.trim()
+        );
+        showToast('Activity logged to timeline', 'purple');
+        renderCurrentView();
+      });
+    }
+
+    // =========================================================================
+    // 9. REPORTS & ANALYTICS
+    // =========================================================================
+    function renderReports(container) {
+      const mult = reportRange === '7d' ? 0.35 : reportRange === '30d' ? 1 : reportRange === '90d' ? 2.4 : 4.2;
+      const repStats = OWNERS.map(o => {
+        const ownLeads = leads.filter(l => l.owner === o.name);
+        const won = ownLeads.filter(l => l.stage === 'Won');
+        const val = ownLeads.reduce((s, l) => s + Number(l.value), 0);
+        const pct = Math.min(100, Math.round((val * mult / o.quota) * 100));
+        return { ...o, deals: ownLeads.length, wonCount: won.length, totalVal: Math.round(val * mult), pct };
+      }).sort((a, b) => b.totalVal - a.totalVal);
+
+      container.innerHTML = `
+        <div class="view-section space-y-5">
+          <!-- Range Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-card">
+            <div class="flex items-center gap-2">
+              ${[['7d','7 Days'],['30d','30 Days'],['90d','Quarter'],['ytd','Year to Date']].map(([id, lbl]) => `
+                <button onclick="reportRange='${id}'; renderCurrentView()" class="rounded-xl px-3 py-1.5 text-[12.5px] font-semibold transition ${reportRange === id ? 'bg-brand-teal text-white shadow-sm' : 'bg-brand-bg text-brand-muted hover:text-brand-text'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <button onclick="exportLeadsCSV(getEnrichedLeads())" class="inline-flex items-center gap-1.5 rounded-xl border border-brand-border px-3.5 py-1.5 text-[12.5px] font-semibold text-brand-text hover:border-brand-teal hover:text-brand-tealDark">
+              <i data-lucide="file-spreadsheet" class="h-4 w-4"></i> Export Report CSV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+              <h2 class="font-heading text-[16px] font-bold text-brand-text">Lead Generation vs Target</h2>
+              <p class="mb-3 text-[12px] text-brand-muted">Actual inbound leads compared to monthly goal</p>
+              <div class="relative h-64">
+                <canvas id="repGenChart"></canvas>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+              <h2 class="font-heading text-[16px] font-bold text-brand-text">Revenue Attribution by Source</h2>
+              <p class="mb-3 text-[12px] text-brand-muted">Estimated pipeline value generated per channel</p>
+              <div class="relative h-64">
+                <canvas id="repAttrChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sales Rep Leaderboard -->
+          <div class="rounded-2xl border border-brand-border bg-white p-5 shadow-card">
+            <h2 class="mb-4 font-heading text-[16px] font-bold text-brand-text">Sales Team Performance Leaderboard</h2>
+            <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              ${repStats.map((r, i) => `
+                <div class="flex items-center gap-4 rounded-xl border border-brand-border bg-brand-bg/40 p-4">
+                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-heading text-[14px] font-bold text-white" style="background:${r.color}">
+                    ${r.initials}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-heading text-[14px] font-bold text-brand-text">#${i + 1} ${escapeHtml(r.name)}</span>
+                      <span class="font-heading text-[14px] font-bold text-brand-tealDark">${formatCurrency(r.totalVal)}</span>
+                    </div>
+                    <div class="mt-1 flex items-center justify-between text-[11.5px] text-brand-muted">
+                      <span>${r.deals} active · ${r.wonCount} won</span>
+                      <span class="font-semibold text-brand-text">${r.pct}% of quota</span>
+                    </div>
+                    <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white">
+                      <div class="h-full rounded-full" style="width:${r.pct}%;background:${r.color}"></div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const genCtx = document.getElementById('repGenChart');
+      if (genCtx) {
+        activeCharts.push(new Chart(genCtx, {
+          type: 'bar',
+          data: {
+            labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
+            datasets: [
+              { label: 'Actual Leads', data: [18, 24, 21, 31, 29, 36].map(v => Math.round(v * mult)), backgroundColor: '#00BCD4', borderRadius: 6 },
+              { label: 'Target', data: [20, 22, 24, 26, 28, 30].map(v => Math.round(v * mult)), type: 'line', borderColor: '#FF6B6B', borderWidth: 2, tension: 0.3, pointRadius: 3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: '#EAF3F5' } }, x: { grid: { display: false } } } }
+        }));
+      }
+
+      const attrCtx = document.getElementById('repAttrChart');
+      if (attrCtx) {
+        const srcVals = SOURCES.map(src => Math.round(leads.filter(l => l.source === src).reduce((s, l) => s + Number(l.value), 0) * mult / 1000));
+        activeCharts.push(new Chart(attrCtx, {
+          type: 'bar',
+          data: {
+            labels: SOURCES,
+            datasets: [{ label: 'Pipeline ($k)', data: srcVals, backgroundColor: '#7C4DFF', borderRadius: 8 }]
+          },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: '#EAF3F5' }, ticks: { callback: v => '$' + v + 'k' } }, y: { grid: { display: false } } } }
+        }));
+      }
+    }
+
+    // =========================================================================
+    // 10. DESIGN SYSTEM & UX CASE STUDY (DATA ALCOTT UX-CRM-002)
+    // =========================================================================
+    function renderDesignSystem(container) {
+      const swatches = [
+        { name: 'Primary Teal', hex: '#00BCD4', role: 'CTAs, active nav, progress bars, primary chart series' },
+        { name: 'Secondary Purple', hex: '#7C4DFF', role: 'Lead scoring, secondary KPIs, notes & actions' },
+        { name: 'Accent Coral Red', hex: '#FF6B6B', role: 'Hot priority badges, drop-off alerts, delete actions' },
+        { name: 'Light Surface', hex: '#F5FBFC', role: 'Dashboard canvas background for calm visual hierarchy' },
+        { name: 'Dark Ink Text', hex: '#1A1625', role: 'High-contrast headings, body text, and table values' }
+      ];
+      const process = [
+        { step: 'Step 1', title: 'Research & User Personas', items: ['Sales Reps needing fast pipeline drag-and-drop', 'Sales Managers tracking conversion & quota', 'Executives reviewing source ROI reports'] },
+        { step: 'Step 2', title: 'Information Architecture', items: ['Clean 9-screen sidebar hierarchy', 'Zero-friction lead profile drill-down', 'Unified global search & quick capture'] },
+        { step: 'Step 3', title: 'Wireframing', items: ['Card-based responsive Kanban grid', 'KPI-first dashboard layout', 'Predictive split-screen capture form'] },
+        { step: 'Step 4', title: 'Visual Design', items: ['Exact #00BCD4 / #7C4DFF / #FF6B6B palette', 'Poppins Bold headings + Inter 14px body', 'Consistent score badges & status pills'] },
+        { step: 'Step 5', title: 'Prototyping & Testing', items: ['Live drag-and-drop state mutations', 'Real-time scoring rules engine', 'CSV export & mobile responsive drawer'] }
+      ];
+
+      container.innerHTML = `
+        <div class="view-section space-y-5">
+          <div class="rounded-2xl border border-brand-border bg-white p-6 shadow-card">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="rounded-full bg-brand-teal px-3 py-1 text-[11px] font-bold text-white">DATA ALCOTT SYSTEMS · UX-CRM-002</span>
+                <h2 class="mt-2 font-heading text-[20px] font-bold text-brand-text">Lead Management System Design Tokens</h2>
+                <p class="text-[13px] text-brand-muted">Click any color swatch to copy its exact HEX token for Figma / Adobe XD / Sketch.</p>
+              </div>
+            </div>
+            <div class="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+              ${swatches.map(s => `
+                <button onclick="copyTextSafe('${s.hex}', 'Copied ${s.hex}!')" class="group rounded-2xl border border-brand-border bg-white p-2.5 text-left transition hover:border-brand-teal hover:shadow-cardHover">
+                  <div class="h-20 w-full rounded-xl border border-black/5" style="background:${s.hex}"></div>
+                  <div class="mt-2.5 flex items-center justify-between">
+                    <span class="font-heading text-[13px] font-bold text-brand-text">${s.name}</span>
+                    <i data-lucide="copy" class="h-3.5 w-3.5 text-brand-muted group-hover:text-brand-teal"></i>
+                  </div>
+                  <div class="font-mono text-[12px] font-semibold text-brand-tealDark">${s.hex}</div>
+                  <p class="mt-1 text-[11px] leading-snug text-brand-muted">${s.role}</p>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div class="rounded-2xl border border-brand-border bg-white p-6 shadow-card">
+              <h3 class="font-heading text-[16px] font-bold text-brand-text">Typography Scale</h3>
+              <div class="mt-4 space-y-3 divide-y divide-brand-border/70">
+                <div class="pt-1"><span class="text-[11px] font-bold text-brand-muted">H1 · POPPINS BOLD · 20PX</span><div class="font-heading text-[20px] font-bold">Lead Dashboard</div></div>
+                <div class="pt-3"><span class="text-[11px] font-bold text-brand-muted">H2 · POPPINS BOLD · 18PX</span><div class="font-heading text-[18px] font-bold">Pipeline Overview</div></div>
+                <div class="pt-3"><span class="text-[11px] font-bold text-brand-muted">H3 · POPPINS BOLD · 16PX</span><div class="font-heading text-[16px] font-bold">Conversion Funnel</div></div>
+                <div class="pt-3"><span class="text-[11px] font-bold text-brand-muted">BODY · INTER REGULAR · 14PX</span><div class="text-[14px] text-brand-text">Clean, readable CRM copy optimized for rapid scanning and daily sales workflows.</div></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-brand-border bg-white p-6 shadow-card lg:col-span-2">
+              <h3 class="font-heading text-[16px] font-bold text-brand-text">5-Step UX Design Process</h3>
+              <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                ${process.map(p => `
+                  <div class="rounded-xl border border-brand-border bg-brand-bg/50 p-3.5">
+                    <span class="rounded-full bg-brand-teal px-2.5 py-0.5 text-[10.5px] font-bold text-white">${p.step}</span>
+                    <h4 class="mt-2 font-heading text-[13.5px] font-bold text-brand-text">${p.title}</h4>
+                    <ul class="mt-1.5 space-y-1 text-[11.5px] text-brand-muted">
+                      ${p.items.map(i => `<li class="flex gap-1.5"><span class="text-brand-teal">•</span><span>${i}</span></li>`).join('')}
+                    </ul>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODALS (EMAIL INTEGRATION)
+    // =========================================================================
+    function openEmailModal(leadId) {
+      const l = leads.find(x => x.id === leadId);
+      if (!l) return;
+      document.getElementById('modalTitle').textContent = `Email ${l.name}`;
+      document.getElementById('modalSubtitle').textContent = l.email;
+      document.getElementById('modalBody').innerHTML = `
+        <form id="emailSendForm" class="space-y-3">
+          <input id="emailSubject" required value="Following up on ${escapeHtml(l.company)} + LeadPulse CRM" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2 text-[13px] outline-none focus:border-brand-teal" />
+          <textarea id="emailBody" required rows="5" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2 text-[13px] outline-none focus:border-brand-teal">Hi ${escapeHtml(l.name.split(' ')[0])},\n\nGreat connecting regarding ${escapeHtml(l.company)}. Would love to share a quick walkthrough of our Kanban pipeline and automated lead scoring rules tailored for your team.\n\nBest regards,\nLeadPulse Sales Team</textarea>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="rounded-xl border border-brand-border px-4 py-2 text-[13px] font-semibold text-brand-muted hover:bg-brand-bg">Cancel</button>
+            <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-brand-teal px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-tealDark">
+              <i data-lucide="send" class="h-3.5 w-3.5"></i> Send Email
+            </button>
+          </div>
+        </form>
+      `;
+      openModal();
+      document.getElementById('emailSendForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const subj = document.getElementById('emailSubject').value.trim();
+        logActivity(l.id, 'email', `Email sent: ${subj}`, `Sent follow-up email to ${l.email}.`);
+        closeModal();
+        showToast(`Email sent to ${l.name}`, 'success');
+        renderCurrentView();
+      });
+    }
+
+    function openBulkEmailModal() {
+      const count = selectedLeadIds.size;
+      document.getElementById('modalTitle').textContent = `Send Bulk Email (${count} Leads)`;
+      document.getElementById('modalSubtitle').textContent = 'Personalized CRM sequence';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="bulkEmailForm" class="space-y-3">
+          <input id="bulkSubject" required value="Quick update from LeadPulse CRM" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2 text-[13px] outline-none focus:border-brand-teal" />
+          <textarea id="bulkBody" required rows="4" class="w-full rounded-xl border border-brand-border bg-brand-bg px-3.5 py-2 text-[13px] outline-none focus:border-brand-teal">Hi {{first_name}},\n\nChecking in to see if you had a chance to review our latest CRM features and conversion analytics.</textarea>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="rounded-xl border border-brand-border px-4 py-2 text-[13px] font-semibold text-brand-muted">Cancel</button>
+            <button type="submit" class="rounded-xl bg-brand-purple px-4 py-2 text-[13px] font-semibold text-white hover:bg-brand-purpleDark">Send to ${count}</button>
+          </div>
+        </form>
+      `;
+      openModal();
+      document.getElementById('bulkEmailForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const subj = document.getElementById('bulkSubject').value.trim();
+        selectedLeadIds.forEach(id => logActivity(id, 'email', `Bulk email: ${subj}`, 'Dispatched via bulk outreach campaign.'));
+        selectedLeadIds.clear();
+        closeModal();
+        showToast(`Bulk email sent to ${count} lead(s)`, 'success');
+        renderCurrentView();
+      });
+    }
+
+    function openModal() {
+      const m = document.getElementById('actionModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons({ nodes: [m] });
+    }
+
+    function closeModal() {
+      const m = document.getElementById('actionModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Mobile Sidebar Helpers
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // INIT EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('actionModal').addEventListener('click', e => {
+      if (e.target.id === 'actionModal') closeModal();
+    });
+    document.getElementById('quickCaptureHeaderBtn').addEventListener('click', () => switchView('capture'));
+    document.getElementById('notifBtn').addEventListener('click', () => {
+      document.getElementById('notifDot').classList.add('hidden');
+      const hotCount = getEnrichedLeads().filter(l => l.tier === 'Hot').length;
+      showToast(`${hotCount} Hot leads need follow-up today`, 'teal');
+    });
+    document.getElementById('globalSearchInput').addEventListener('input', e => {
+      globalQuery = e.target.value;
+      if (['dashboard', 'pipeline', 'leads'].includes(currentView)) {
+        renderCurrentView();
+      } else {
+        switchView('leads');
+      }
+    });
+
+    // Boot
+    renderCurrentView();
+  </script>
+</body>
+</html>
+```
